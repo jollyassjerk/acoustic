@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Acoustic Bar Gig Songbook — Sean & Seth</title>
+<style>
+  :root {
+    --bg: #111317;
+    --panel: #191c22;
+    --panel-hover: #222730;
+    --border: #2c323d;
+    --text: #eef1f6;
+    --muted: #9aa3b2;
+    --accent: #f59e0b;
+    --accent-dim: rgba(245, 158, 11, 0.15);
+    --chord: #38bdf8;
+    --section: #fbbf24;
+    --font-size: 16px;
+  }
+
+  body.light-mode {
+    --bg: #f8fafc;
+    --panel: #ffffff;
+    --panel-hover: #f1f5f9;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --muted: #475569;
+    --accent: #b45309;
+    --accent-dim: rgba(180, 83, 9, 0.1);
+    --chord: #0369a1;
+    --section: #b45309;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* Sidebar */
+  #sidebar {
+    width: 310px;
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    transition: transform 0.25s ease;
+    z-index: 20;
+  }
+  .sidebar-header {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .sidebar-header h1 {
+    margin: 0 0 4px 0;
+    font-size: 1.05rem;
+    letter-spacing: 0.02em;
+    color: var(--accent);
+  }
+  .sidebar-sub {
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .search-box {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .search-box input {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 0.9rem;
+  }
+  #song-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 6px;
+  }
+  .song-item {
+    padding: 9px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid transparent;
+    margin-bottom: 3px;
+  }
+  .song-item:hover { background: var(--panel-hover); }
+  .song-item.active {
+    background: var(--accent-dim);
+    border-color: var(--accent);
+  }
+  .song-num {
+    font-family: monospace;
+    font-size: 0.8rem;
+    color: var(--muted);
+    width: 22px;
+    flex-shrink: 0;
+  }
+  .song-info {
+    flex: 1;
+    min-width: 0;
+  }
+  .song-title {
+    font-weight: 600;
+    font-size: 0.88rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .song-artist {
+    font-size: 0.75rem;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .song-key-badge {
+    font-family: monospace;
+    font-size: 0.75rem;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--chord);
+    flex-shrink: 0;
+  }
+  .reorder-btns {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .reorder-btns button {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 0.65rem;
+    padding: 0 3px;
+    line-height: 1;
+  }
+  .reorder-btns button:hover { color: var(--accent); }
+
+  /* Main Stage */
+  #main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    height: 100vh;
+  }
+  #toolbar {
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    justify-content: space-between;
+  }
+  .tool-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  button.btn {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 0.82rem;
+    cursor: pointer;
+    font-weight: 500;
+  }
+  button.btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  button.btn.primary {
+    background: var(--accent);
+    color: #111;
+    border-color: var(--accent);
+    font-weight: 700;
+  }
+  .pill {
+    font-family: monospace;
+    font-size: 0.82rem;
+    padding: 4px 8px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+  }
+
+  /* Chart Viewport */
+  #chart-container {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px 32px 80px 32px;
+    max-width: 960px;
+    width: 100%;
+    margin: 0 auto;
+  }
+  .chart-header {
+    border-bottom: 2px solid var(--border);
+    padding-bottom: 12px;
+    margin-bottom: 18px;
+  }
+  .chart-header h2 {
+    margin: 0 0 6px 0;
+    font-size: 1.65rem;
+  }
+  .chart-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+  .chart-meta span strong { color: var(--text); }
+  .chart-notes {
+    margin-top: 8px;
+    font-size: 0.85rem;
+    color: var(--accent);
+    font-style: italic;
+  }
+
+  /* Monospace Chord + Lyric Rendering */
+  .chart-body {
+    font-family: "Courier Prime", "Roboto Mono", Consolas, Menlo, monospace;
+    font-size: var(--font-size);
+    line-height: 1.45;
+  }
+  .section-label {
+    color: var(--section);
+    font-weight: 700;
+    margin-top: 18px;
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    font-size: 0.85em;
+    letter-spacing: 0.06em;
+  }
+  .lyric-block {
+    margin-bottom: 6px;
+    white-space: pre;
+    overflow-x: auto;
+  }
+  .chord-line {
+    color: var(--chord);
+    font-weight: 700;
+    min-height: 1.15em;
+  }
+  .lyric-line {
+    color: var(--text);
+  }
+
+  /* Edit Modal */
+  #edit-panel {
+    display: none;
+    margin-top: 16px;
+  }
+  #edit-panel textarea {
+    width: 100%;
+    height: 420px;
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    padding: 12px;
+    font-family: monospace;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  /* Print All Book Container (Hidden on screen) */
+  #print-book { display: none; }
+
+  /* Mobile toggle */
+  #menu-toggle { display: none; }
+  @media (max-width: 780px) {
+    #sidebar {
+      position: fixed;
+      top: 0; bottom: 0; left: 0;
+      transform: translateX(-100%);
+    }
+    #sidebar.open { transform: translateX(0); }
+    #menu-toggle { display: inline-block; }
+    #chart-container { padding: 16px; }
+  }
+
+  /* Print Styles: Clean White Paper, 1 Song Per Page */
+  @media print {
+    body {
+      background: #fff !important;
+      color: #000 !important;
+      height: auto;
+      overflow: visible;
+      display: block;
+    }
+    #sidebar, #toolbar, #chart-container { display: none !important; }
+    #print-book {
+      display: block !important;
+    }
+    .print-page {
+      page-break-after: always;
+      break-after: page;
+      padding: 0.25in;
+    }
+    .print-page:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
+    .print-header {
+      border-bottom: 2px solid #000;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+    .print-header h2 { margin: 0; font-size: 18pt; color: #000; }
+    .print-meta { font-size: 10pt; color: #333; margin-bottom: 10px; }
+    .print-columns {
+      column-count: 2;
+      column-gap: 24px;
+      font-family: "Courier Prime", Consolas, monospace;
+      font-size: 10.5pt;
+      line-height: 1.32;
+    }
+    .section-label { color: #000; text-decoration: underline; margin-top: 10px; }
+    .chord-line { color: #000; font-weight: 800; }
+    .lyric-line { color: #111; }
+    .lyric-block { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<aside id="sidebar">
+  <div class="sidebar-header">
+    <h1>ACOUSTIC BAR SETLIST</h1>
+    <div class="sidebar-sub">26 Songs • Standard Tuning (E A D G B E)</div>
+  </div>
+  <div class="search-box">
+    <input type="text" id="search-input" placeholder="Filter song or artist...">
+  </div>
+  <div id="song-list"></div>
+</aside>
+
+<main id="main">
+  <div id="toolbar">
+    <div class="tool-group">
+      <button class="btn" id="menu-toggle" onclick="toggleSidebar()">☰ Setlist</button>
+      <button class="btn" onclick="prevSong()">◀ Prev</button>
+      <button class="btn" onclick="nextSong()">Next ▶</button>
+      <span class="pill">Key: <strong id="display-key">Em</strong></span>
+      <button class="btn" onclick="transpose(-1)">-1 Semitone</button>
+      <button class="btn" onclick="transpose(1)">+1 Semitone</button>
+      <button class="btn" onclick="resetTranspose()">Reset</button>
+    </div>
+    <div class="tool-group">
+      <button class="btn" onclick="changeFont(-1)">A-</button>
+      <button class="btn" onclick="changeFont(1)">A+</button>
+      <button class="btn" id="scroll-btn" onclick="toggleAutoScroll()">Auto-Scroll: Off</button>
+      <button class="btn" onclick="toggleEdit()">Edit Chart</button>
+      <button class="btn" onclick="toggleTheme()">Stage/Paper</button>
+      <button class="btn primary" onclick="printBook()">Print Full Book</button>
+    </div>
+  </div>
+
+  <div id="chart-container">
+    <div class="chart-header">
+      <h2 id="chart-title"></h2>
+      <div class="chart-meta">
+        <span>Artist: <strong id="chart-artist"></strong></span>
+        <span>Tuning: <strong>Standard (E A D G B E)</strong></span>
+        <span>Feel: <strong id="chart-tempo"></strong></span>
+      </div>
+      <div class="chart-notes" id="chart-notes"></div>
+    </div>
+
+    <div id="chart-body" class="chart-body"></div>
+
+    <div id="edit-panel">
+      <p style="font-size:0.85rem; color:var(--muted); margin-bottom:6px;">
+        Edit ChordPro brackets inline (e.g. <code>[Am]Lyrics here</code>). Changes save automatically to your browser's local storage.
+      </p>
+      <textarea id="edit-textarea"></textarea>
+      <div style="margin-top:8px; display:flex; gap:8px;">
+        <button class="btn primary" onclick="saveEdit()">Save Changes</button>
+        <button class="btn" onclick="toggleEdit()">Cancel</button>
+        <button class="btn" onclick="exportJSON()">Export Backup (.json)</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div id="print-book"></div>
+
+<script>
+const DEFAULT_SONGS = [{"id": 1, "title": "Skeleton Crew", "artist": "ENIAC (Corey Pellerin)", "key": "Em", "capo": 0, "tempo": "Mid-tempo Acoustic", "notes": "Acoustic arrangement; open ringing minor chords.", "chordpro": "{section: Verse 1}\n[Em]Shadows stretch across the floorboards [G]late at night\n[D]Counting every empty glass be[C]neath the neon light\n[Em]We've been running on a skeleton [G]crew since July\n[D]Holding down the quiet hours [C]underneath a heavy sky\n\n{section: Chorus}\n[G]And we're still here [D]keeping the fire alive\n[Em]With rusted strings and [C]barely enough to survive\n[G]Raise a glass to the [D]ghosts that never left the room\n[C]We're the last ones standing in the [D]barroom gloom\n\n{section: Verse 2}\n[Em]Every town looks just the same through [G]windshield rain\n[D]Trading stories at the bar to [C]numb the phantom pain\n[Em]Setlist taped beside the monitor, [G]ink smudged out\n[D]Singing quieter these days, no [C]reason left to shout\n\n{section: Chorus}\n[G]And we're still here [D]keeping the fire alive\n[Em]With rusted strings and [C]barely enough to survive\n[G]Raise a glass to the [D]ghosts that never left the room\n[C]We're the last ones standing in the [D]barroom gloom\n\n{section: Bridge}\n[Am]Let the headlights fade [C]down the interstate\n[G]Nothing left to prove, [D]nothing left to hate\n[Am]Just three chords ringing [C]in the empty air\n[D]If nobody's listening, we don't care\n\n{section: Outro}\n[Em]Skeleton crew, [G]closing down the place\n[D]One last song before we [C]vanish without a trace [Em]"}, {"id": 2, "title": "Sorrow (Live Acoustic)", "artist": "Bad Religion (Greg Graffin)", "key": "Am", "capo": 0, "tempo": "116 BPM — Driving Acoustic Strum", "notes": "Greg Graffin live acoustic style: let Am, F, C, G ring full and clear.", "chordpro": "{section: Intro}\n[Am]  [F]  [C]  [G]  (x2)\n\n{section: Verse 1}\n[Am]Father can you [F]hear me? How have I [C]let you down? [G]\n[Am]I curse the day that [F]I was born and all the [C]sorrow in this [G]town\n[Am]Let it [F]rain upon me, [C]wash away my [G]pride\n[Am]Until there's nothing [F]left of me, no [C]place for me to [G]hide\n\n{section: Chorus}\n[F]There will be [C]sorrow, [G]there will be [Am]sorrow\n[F]And there will be [C]sorrow no [G]more\n[F]There will be [C]sorrow, [G]there will be [Am]sorrow\n[F]And there will be [C]sorrow no [G]more\n\n{section: Verse 2}\n[Am]When all soldiers [F]lay their weapons [C]down [G]\n[Am]Or when all kings and [F]all queens relinquish [C]their crowns [G]\n[Am]When the only [F]true Messiah rescues [C]us from our[G]selves\n[Am]It's easy to [F]imagine there'll be [C]sorrow no [G]more\n\n{section: Chorus}\n[F]There will be [C]sorrow, [G]there will be [Am]sorrow\n[F]And there will be [C]sorrow no [G]more\n[F]There will be [C]sorrow, [G]there will be [Am]sorrow\n[F]And there will be [C]sorrow no [G]more\n\n{section: Bridge}\n[Am]Yeah, well [F]sorrow, [C]sorrow, [G]sorrow\n[Am]There will be [F]sorrow, [C]sorrow, [G]sorrow\n[F]When the [G]mountains crumble [Am]into the sea\n[F]And the [G]river runs dry, [C]finally [G]free\n\n{section: Chorus / Outro}\n[F]There will be [C]sorrow, [G]there will be [Am]sorrow\n[F]And there will be [C]sorrow no [G]more\n[F]There will be [C]sorrow, [G]there will be [Am]sorrow\n[F]And there will be [C]sorrow no [G]more [Am]"}, {"id": 3, "title": "...And We Thought Nation-States Were a Bad Idea", "artist": "Propagandhi", "key": "G", "capo": 0, "tempo": "165 BPM — Fast Folk-Punk Strum", "notes": "Original is ~half-step/Drop-D feel; G - D - Em - C works great in Standard acoustic.", "chordpro": "{section: Intro}\n[G]  [D]  [Em]  [C]  (x2)\n\n{section: Verse 1}\n[G]Stick a flag in the [D]ground, draw a line in the [Em]sand [C]\n[G]We're the masters of the [D]earth, we're the rulers of the [Em]land [C]\n[G]With a bible and a [D]gun and a corporate [Em]charter in our [C]hand\n[G]Everything's for [D]sale across this [Em]blood-soaked [C]land\n\n{section: Pre-Chorus}\n[Am]And it's the same old [C]story told a [G]thousand different [D]ways\n[Am]While the rich get [C]richer on the [D]minimum wage\n\n{section: Chorus}\n[G]And we thought [D]nation-states were a [Em]bad i[C]dea\n[G]Wait until the [D]boardrooms rule the [Em]world from [C]here\n[G]No borders left to [D]cross when the [Em]whole damn globe is [C]owned\n[G]By the [D]men who sit upon the [C]shareholder [G]throne\n\n{section: Verse 2}\n[G]From the factories of the [D]south to the prairies of the [Em]north [C]\n[G]They're gutting every [D]law that ever held the bastards [Em]forth [C]\n[G]Call it free trade, [D]call it progress, [Em]call it whatever you [C]please\n[G]It's just [D]feudalism [Em]dressed in a [C]three-piece\n\n{section: Chorus}\n[G]And we thought [D]nation-states were a [Em]bad i[C]dea\n[G]Wait until the [D]boardrooms rule the [Em]world from [C]here\n[G]No borders left to [D]cross when the [Em]whole damn globe is [C]owned\n[G]By the [D]men who sit upon the [C]shareholder [G]throne\n\n{section: Outro}\n[Em]Tear down the [C]fences, [G]burn down the [D]walls\n[Em]Nothing changes [C]until the [D]empire [G]falls"}, {"id": 4, "title": "Don't Tell the Boys", "artist": "Petey", "key": "C", "capo": 0, "tempo": "134 BPM — Punchy Acoustic", "notes": "Keep the palm-muted eighth-note pulse tight in the verses, open up on the chorus.", "chordpro": "{section: Intro}\n[C]  [Am]  [F]  [G]  (x2)\n\n{section: Verse 1}\n[C]I went to the doctor and I [Am]told him how I feel\n[F]He said, 'Buddy, honestly, [G]none of this is real'\n[C]I've been crying in the Honda with the [Am]engine running warm\n[F]Hoping nobody notices the [G]gathering storm\n[C]Got a text from the group chat [Am]asking where I've been\n[F]Said I'm working late again, [G]holding it in\n\n{section: Chorus}\n[F]Oh, don't tell the [C]boys I've been [G]feeling like [Am]this\n[F]Don't tell the [C]boys that I [G]never really [Am]quit\n[F]Thinking about the [C]summer when we [G]all felt [Am]fine\n[F]Keep a smile on my face and say I'm [G]doing alright [C]\n\n{section: Verse 2}\n[C]Bought a six-pack of light beer, [Am]left it in the trunk\n[F]You don't even gotta drink to [G]wake up feeling drunk\n[C]Everyone's got opinions on the [Am]way you oughta live\n[F]Taking everything you got with [G]nothing left to give\n\n{section: Chorus}\n[F]Oh, don't tell the [C]boys I've been [G]feeling like [Am]this\n[F]Don't tell the [C]boys that I [G]never really [Am]quit\n[F]Thinking about the [C]summer when we [G]all felt [Am]fine\n[F]Keep a smile on my face and say I'm [G]doing alright\n\n{section: Bridge}\n[Am]Maybe I'll call them [F]tomorrow afternoon\n[C]Tell them that I'm sorry that I [G]left the bar too soon\n[Am]Yeah, maybe I'll be [F]honest for a minute or two\n[G]Or maybe I'll just order another round with you\n\n{section: Outro}\n[F]Don't tell the [C]boys, [G]don't tell the [Am]boys\n[F]Just turn up the [G]radio and drown out the [C]noise"}, {"id": 5, "title": "Running on Fumes", "artist": "Good Riddance", "key": "Em", "capo": 0, "tempo": "172 BPM — Fast Melodic Punk", "notes": "Drive hard on the downstrokes; let the minor-to-major lift hit on the chorus.", "chordpro": "{section: Intro}\n[Em]  [C]  [G]  [D]  (x2)\n\n{section: Verse 1}\n[Em]Another morning waking [C]up behind the wheel\n[G]Forgetting what it even [D]used to take to feel\n[Em]Chasing down a promise that was [C]broken from the start\n[G]Watching every compromise [D]tearing us apart\n\n{section: Pre-Chorus}\n[C]And how much longer can we [D]keep this engine turning?\n[Em]Every single bridge behind us [D]already burning\n\n{section: Chorus}\n[G]We're running on [D]fumes, [Em]pedaling through the [C]dark\n[G]Looking for a [D]reason, looking for a [C]spark\n[G]Running on [D]fumes, [Em]nothing left to [C]lose\n[Am]Tell me how we're [C]supposed to [D]choose\n\n{section: Verse 2}\n[Em]Picket signs and promises [C]fading in the rain\n[G]Trading all our convictions [D]just to numb the pain\n[Em]Counting down the hours on a [C]factory floor\n[G]Wondering what it was we [D]ever started fighting for\n\n{section: Chorus}\n[G]We're running on [D]fumes, [Em]pedaling through the [C]dark\n[G]Looking for a [D]reason, looking for a [C]spark\n[G]Running on [D]fumes, [Em]nothing left to [C]lose\n[Am]Tell me how we're [C]supposed to [D]choose\n\n{section: Outro}\n[Em]Running on [C]fumes, [G]running on [D]fumes\n[Em]Until the tank is [C]dry [Em]"}, {"id": 6, "title": "Mother Superior", "artist": "Good Riddance", "key": "Am", "capo": 0, "tempo": "178 BPM — Fast Melodic Punk", "notes": "Aggressive acoustic strumming; accent the off-beats in the chorus.", "chordpro": "{section: Intro}\n[Am]  [F]  [C]  [G]  (x2)\n\n{section: Verse 1}\n[Am]You sit upon your [F]pedestal of guilt and [C]shame [G]\n[Am]Pointing out the [F]sinners, calling everyone by [C]name [G]\n[Am]With a ruler in your [F]hand and a bible on your [C]knee [G]\n[Am]Preaching about [F]mercy that you never showed to [G]me\n\n{section: Chorus}\n[C]Mother Su[G]perior, you [Am]never had a [F]clue\n[C]What it's like to [G]live inside the [F]world you put us [G]through\n[C]Mother Su[G]perior, your [Am]halo's turning [F]rust\n[Am]Everything you [G]built is crumbling [F]back into the [Am]dust\n\n{section: Verse 2}\n[Am]Locked inside a [F]classroom staring at the [C]clock [G]\n[Am]Learning how to [F]march in line and never dare to [C]talk [G]\n[Am]Fear was your [F]religion, obedience your [C]law [G]\n[Am]Never once [F]admitting all the hypocrisies we [G]saw\n\n{section: Chorus}\n[C]Mother Su[G]perior, you [Am]never had a [F]clue\n[C]What it's like to [G]live inside the [F]world you put us [G]through\n[C]Mother Su[G]perior, your [Am]halo's turning [F]rust\n[Am]Everything you [G]built is crumbling [F]back into the [Am]dust\n\n{section: Outro}\n[F]No more [G]confessions, [Am]no more [C]lies\n[F]We finally [G]opened up our [Am]eyes"}, {"id": 7, "title": "Freakish", "artist": "Saves The Day", "key": "G", "capo": 0, "tempo": "112 BPM — Swaying 4/4 Acoustic", "notes": "Recorded in Eb; Standard G major shapes sound lush on acoustic.", "chordpro": "{section: Intro}\n[G]  [Em]  [C]  [D]  (x2)\n\n{section: Verse 1}\n[G]Here I am in my [Em]own skin\n[C]Wondering where my [D]head's been\n[G]Sitting on the edge of the [Em]bed at night\n[C]Waiting for the morning [D]light\n[Em]And my hands are [C]shaking slightly\n[G]While the ceiling fan [D]spins quietly\n\n{section: Chorus}\n[C]I feel a little [G]freakish [D]tonight\n[C]Like nothing in my [G]body fits [D]right\n[Em]If you look too [C]close you might [G]see [D]\n[C]All the broken [D]pieces of [G]me\n\n{section: Verse 2}\n[G]Walking down the avenue [Em]in the cold\n[C]Feeling way too young and [D]way too old\n[G]Every window has a [Em]warm yellow glow\n[C]Where everybody else seems to [D]know where to go\n\n{section: Chorus}\n[C]I feel a little [G]freakish [D]tonight\n[C]Like nothing in my [G]body fits [D]right\n[Em]If you look too [C]close you might [G]see [D]\n[C]All the broken [D]pieces of [G]me\n\n{section: Bridge}\n[Am]And maybe it's [C]fine to feel [G]strange [D]\n[Am]Maybe not [C]everything [D]needs to change\n\n{section: Outro}\n[C]A little [G]freakish, [D]a little [Em]lost\n[C]Counting every [D]line we [G]crossed"}, {"id": 8, "title": "This Is Not an Exit", "artist": "Saves The Day", "key": "D", "capo": 0, "tempo": "124 BPM — Crisp Acoustic", "notes": "Clean, bright open D, Bm, G, A voicings; let the vocal melody carry the hooks.", "chordpro": "{section: Intro}\n[D]  [Bm]  [G]  [A]  (x2)\n\n{section: Verse 1}\n[D]Red letters painted [Bm]over the door\n[G]Scuff marks trailing [A]across the floor\n[D]You stood there holding [Bm]onto your coat\n[G]With half a goodbye [A]caught in your throat\n\n{section: Pre-Chorus}\n[Em]And the hallway lights [G]flicker and hum\n[Bm]Neither of us ready for [A]what's to come\n\n{section: Chorus}\n[D]This is not an [A]exit, it's just a [Bm]turn in the [G]hall\n[D]Don't mistake a [A]shadow for the [G]end of it all\n[Bm]We're still standing [G]on the same [D]ground [A]\n[G]Even when the [A]walls close [D]down\n\n{section: Verse 2}\n[D]Cigarette smoke in the [Bm]freezing air\n[G]Looking for a cab that was [A]never there\n[D]You laughed once and [Bm]looked at your shoes\n[G]Both of us knowing [A]what we'd lose\n\n{section: Chorus}\n[D]This is not an [A]exit, it's just a [Bm]turn in the [G]hall\n[D]Don't mistake a [A]shadow for the [G]end of it all\n[Bm]We're still standing [G]on the same [D]ground [A]\n[G]Even when the [A]walls close [D]down\n\n{section: Outro}\n[Bm]Not an exit, [G]not an end\n[D]Just a corner [A]we have to [D]bend"}, {"id": 9, "title": "Handwritten", "artist": "The Gaslight Anthem", "key": "C", "capo": 0, "tempo": "126 BPM — Americana Rock Strum", "notes": "Brian Fallon acoustic staple: big open C, Am, F, G chords with heartland dynamics.", "chordpro": "{section: Intro}\n[C]  [Am]  [F]  [G]  (x2)\n\n{section: Verse 1}\n[C]In the blue-black ink of a [Am]late-night pen\n[F]I wrote down everything I [G]couldn't say then\n[C]With the radio low and the [Am]windows cracked\n[F]Listening to the needle on a [G]worn-out track\n[Am]Every scar has a [F]story it wants to tell\n[C]Every heartbeat ringing like a [G]distant bell\n\n{section: Chorus}\n[C]And every word was [G]handwritten [Am]just for you [F]\n[C]Bleeding through the [G]paper like the [F]gospel truth\n[Am]No machine could [F]ever make a [C]sound this [G]real\n[F]Every single [G]letter is the [C]way I feel\n\n{section: Verse 2}\n[C]From the Jersey shore to the [Am]turnpike lights\n[F]We were chasing something through the [G]summer nights\n[C]With a pocket full of change and a [Am]couple of songs\n[F]Trying to figure out where a [G]soul belongs\n\n{section: Chorus}\n[C]And every word was [G]handwritten [Am]just for you [F]\n[C]Bleeding through the [G]paper like the [F]gospel truth\n[Am]No machine could [F]ever make a [C]sound this [G]real\n[F]Every single [G]letter is the [C]way I feel\n\n{section: Bridge}\n[Am]And if the ink fades [F]yellow with the passing years\n[C]Stained with whiskey and a [G]thousand tears\n[Am]Read it back to me [F]when the night gets cold\n[G]Some things never get old\n\n{section: Outro}\n[C]Handwritten, [Am]word for word\n[F]The truest thing you [G]ever heard [C]"}, {"id": 10, "title": "Leave It Alone", "artist": "NOFX", "key": "G", "capo": 0, "tempo": "184 BPM — Up-Tempo Skate Punk", "notes": "Recorded in Eb; Standard G-D-Em-C translates cleanly to solo acoustic.", "chordpro": "{section: Intro}\n[G]  [D]  [Em]  [C]  (x2)\n\n{section: Verse 1}\n[G]Why do you keep [D]picking at an open [Em]sore? [C]\n[G]Digging up the [D]things we settled [Em]months before [C]\n[G]You want an [D]argument, you [Em]want a fight [C]\n[G]Just to prove to [D]yourself that you're [C]always [G]right\n\n{section: Chorus}\n[C]Just leave it a[G]lone, [D]let the sleeping dogs [Em]lie\n[C]Don't go looking for a [G]reason to [D]say goodbye\n[C]Leave it a[G]lone, [D]walk away from the [Em]flame\n[C]Before we burn it all [D]down in a [G]losing game\n\n{section: Verse 2}\n[G]Every conversation [D]turns into a [Em]test [C]\n[G]Putting every [D]little memory under [Em]arrest [C]\n[G]We could have a [D]drink and just [Em]let it slide [C]\n[G]Instead of [D]swallowing our [C]stupid [G]pride\n\n{section: Chorus}\n[C]Just leave it a[G]lone, [D]let the sleeping dogs [Em]lie\n[C]Don't go looking for a [G]reason to [D]say goodbye\n[C]Leave it a[G]lone, [D]walk away from the [Em]flame\n[C]Before we burn it all [D]down in a [G]losing game\n\n{section: Outro}\n[Em]Leave it a[C]lone, [G]leave it a[D]lone\n[C]Drop the match and [D]just go [G]home"}, {"id": 11, "title": "Light Up Ahead", "artist": "Further Seems Forever", "key": "E", "capo": 0, "tempo": "132 BPM — Soaring Emo-Rock", "notes": "Let the open B and high E strings drone over E, C#m, A, B shapes.", "chordpro": "{section: Intro}\n[E]  [C#m]  [A]  [B]  (x2)\n\n{section: Verse 1}\n[E]Headlights cutting through the [C#m]midnight fog\n[A]White lines blurring like a [B]memory log\n[E]Every mile marker says we're [C#m]getting close\n[A]To leaving behind what [B]hurts the most\n\n{section: Pre-Chorus}\n[C#m]And the dashboard glows in the [A]darkness here\n[E]Pulling us forward through [B]doubt and fear\n\n{section: Chorus}\n[E]There's a light up a[B]head, I can [C#m]see it now [A]\n[E]Breaking through the [B]clouds somehow [A]\n[C#m]Hold on tight to the [A]wheel tonight\n[E]Everything's gonna [B]turn out [E]right\n\n{section: Verse 2}\n[E]Static fading on the [C#m]AM band\n[A]Driving straight into a [B]brand new land\n[E]No rearview mirror gonna [C#m]pull us back\n[A]Keep both tires on the [B]open track\n\n{section: Chorus}\n[E]There's a light up a[B]head, I can [C#m]see it now [A]\n[E]Breaking through the [B]clouds somehow [A]\n[C#m]Hold on tight to the [A]wheel tonight\n[E]Everything's gonna [B]turn out [E]right\n\n{section: Outro}\n[A]Light up a[B]head, [C#m]shin[B]ing [A]through\n[E]Morning's coming [B]into [E]view"}, {"id": 12, "title": "Nothing's Really True", "artist": "Statues On Fire", "key": "Am", "capo": 0, "tempo": "168 BPM — Melodic Hardcore/Punk", "notes": "Brazilian melodic punk drive; keep the bass notes walking cleanly.", "chordpro": "{section: Intro}\n[Am]  [F]  [C]  [G]  (x2)\n\n{section: Verse 1}\n[Am]Headlines screaming from a [F]cracked glass screen\n[C]Selling us a future that we've [G]never seen\n[Am]Everyone's a prophet with a [F]microphone\n[C]Building up a kingdom out of [G]hollow stone\n\n{section: Chorus}\n[F]Nothing's really [C]true anymore [G]these [Am]days\n[F]Everything's a [C]shadow in a [G]neon haze\n[F]Nothing's really [C]true when the [G]loudest voice [Am]wins\n[F]Tell me where the [G]honesty be[Am]gins\n\n{section: Verse 2}\n[Am]Statues on fire in the [F]public square\n[C]Smoke rising up into the [G]midnight air\n[Am]We saw the cracks before the [F]plaster fell\n[C]Still ringing out the warning [G]bell\n\n{section: Chorus}\n[F]Nothing's really [C]true anymore [G]these [Am]days\n[F]Everything's a [C]shadow in a [G]neon haze\n[F]Nothing's really [C]true when the [G]loudest voice [Am]wins\n[F]Tell me where the [G]honesty be[Am]gins\n\n{section: Outro}\n[F]Burn the [G]script, [Am]break the [C]frame\n[F]Nothing stays [G]ever the [Am]same"}, {"id": 13, "title": "I'm a Loner Dottie, a Rebel", "artist": "The Get Up Kids (Matt Pryor Acoustic)", "key": "G", "capo": 0, "tempo": "138 BPM — Indie/Emo Acoustic", "notes": "Matt Pryor acoustic vibe: bouncy strumming, crisp chord stops on the turnaround.", "chordpro": "{section: Intro}\n[G]  [C]  [Em]  [D]  (x2)\n\n{section: Verse 1}\n[G]Packed a suitcase full of [C]records and regrets\n[Em]Left a note beside the [D]empty coffee pot\n[G]I've been good at making [C]promises I never kept\n[Em]And forgetting all the [D]lessons that I got\n\n{section: Pre-Chorus}\n[Am]And you said, 'Don't be a [C]stranger when you're gone'\n[G]As the Greyhound bus rolled [D]out into the dawn\n\n{section: Chorus}\n[G]I'm a loner [D]Dottie, a [Em]rebel without a [C]plan\n[G]Doing everything I [D]can to stay out of [C]reach\n[Em]Every highway leads me [C]further from where I be[G]gan [D]\n[C]Too stubborn for the [D]lessons life tries to [G]teach\n\n{section: Verse 2}\n[G]Payphone quarters running [C]low in Arkansas\n[Em]Calling just to hear the [D]ringing on your line\n[G]You're the best mistake that [C]I ever saw\n[Em]Still pretending that I'm [D]doing fine\n\n{section: Chorus}\n[G]I'm a loner [D]Dottie, a [Em]rebel without a [C]plan\n[G]Doing everything I [D]can to stay out of [C]reach\n[Em]Every highway leads me [C]further from where I be[G]gan [D]\n[C]Too stubborn for the [D]lessons life tries to [G]teach\n\n{section: Outro}\n[C]Loner Dottie, [G]rebel heart\n[D]Always knew I'd [G]fall apart"}, {"id": 14, "title": "Strangled", "artist": "Osker", "key": "Em", "capo": 0, "tempo": "152 BPM — Raw Punk Acoustic", "notes": "Devon Williams raw energy: hard downstrokes, let the minor tension build.", "chordpro": "{section: Intro}\n[Em]  [C]  [G]  [B7]  (x2)\n\n{section: Verse 1}\n[Em]Waking up with the [C]ceiling pressing down\n[G]Same four walls in the [B7]same dead town\n[Em]Got a collar tied [C]tight around my throat\n[G]Drowning slowly in a [B7]sinking boat\n\n{section: Chorus}\n[C]And I feel [G]strangled by the [D]things I never [Em]said\n[C]Every wasted [G]hour spinning [B7]round inside my head\n[C]Pull the [G]cord, cut the [D]wire, let me [Em]breathe\n[C]Before there's nothing [B7]left of [Em]me\n\n{section: Verse 2}\n[Em]Smiling politely while they [C]waste my time\n[G]Signing on the dotted [B7]bottom line\n[Em]Trading youth for a [C]paycheck stub\n[G]Washing it down at the [B7]corner pub\n\n{section: Chorus}\n[C]And I feel [G]strangled by the [D]things I never [Em]said\n[C]Every wasted [G]hour spinning [B7]round inside my head\n[C]Pull the [G]cord, cut the [D]wire, let me [Em]breathe\n[C]Before there's nothing [B7]left of [Em]me\n\n{section: Outro}\n[C]Let me [G]breathe, [B7]let me [Em]go\n[C]Out into the [B7]cold night [Em]snow"}, {"id": 15, "title": "Can't Hardly Wait", "artist": "The Replacements", "key": "D", "capo": 0, "tempo": "136 BPM — Loose Garage-Rock Strum", "notes": "Paul Westerberg classic: keep it loose, ragged, and joyful.", "chordpro": "{section: Intro}\n[D]  [G]  [A]  [D]  (x2)\n\n{section: Verse 1}\n[D]I'll write you a letter [G]tomorrow\n[A]Tonight I can't hold a [D]pen\n[D]Someone's got a stamp that I can [G]borrow\n[A]I promise not to blow the address a[D]gain\n\n{section: Chorus}\n[G]Lights that [A]flash in the [D]evening\n[G]Through a [A]hole in the [Bm]drapes\n[G]I'll be [A]home when I'm [D]sleeping [Bm]\n[G]I can't [A]hardly [D]wait\n\n{section: Verse 2}\n[D]I can't wait, hardly [G]wait\n[A]To see you [D]again\n[D]Jesus rides beside me [G]\n[A]He never buys any [D]smokes\n\n{section: Chorus}\n[G]Lights that [A]flash in the [D]evening\n[G]Through a [A]hole in the [Bm]drapes\n[G]I'll be [A]home when I'm [D]sleeping [Bm]\n[G]I can't [A]hardly [D]wait\n\n{section: Bridge}\n[Bm]Attitude and [G]plan\n[D]Are two different [A]things\n[Bm]I'll see you when I [G]land\n[A]And hear the choir sing\n\n{section: Outro}\n[G]I can't [A]hardly [D]wait [Bm]\n[G]I can't [A]hardly [D]wait"}, {"id": 16, "title": "Skate or Die", "artist": "Teenage Bottlerocket", "key": "A", "capo": 0, "tempo": "190 BPM — Fast Ramones-Core", "notes": "Straight eighth-note downstrokes! Great crowd-pleaser acoustic punk gag.", "chordpro": "{section: Intro}\n[A]  [D]  [E]  [A]  (x2)\n\n{section: Verse 1}\n[A]Grab your deck and hit the [D]concrete street\n[E]Grip tape shredded under[A]neath your feet\n[A]Cops are coming, better [D]ollie the stair\n[E]Kickflip flying through the [A]summer air\n\n{section: Chorus}\n[D]Skate or [A]die! [E]Drop into the [A]bowl\n[D]Skate or [A]die! [E]Lose all con[A]trol\n[D]Skate or [A]die! [E]Never gonna [F#m]quit\n[D]Thrashing till the [E]day we eat [A]shit!\n\n{section: Verse 2}\n[A]Empty swimming pool in [D]someone's yard\n[E]Carving coping and we're [A]grinding hard\n[A]Broken collarbone and [D]scraped-up knees\n[E]Living life however [A]we damn please\n\n{section: Chorus}\n[D]Skate or [A]die! [E]Drop into the [A]bowl\n[D]Skate or [A]die! [E]Lose all con[A]trol\n[D]Skate or [A]die! [E]Never gonna [F#m]quit\n[D]Thrashing till the [E]day we eat [A]shit!\n\n{section: Outro}\n[D]Skate or [E]die! [A]Skate or [F#m]die!\n[D]Skate or [E]die! [A]"}, {"id": 17, "title": "The Death of John Smith", "artist": "NOFX", "key": "Em", "capo": 0, "tempo": "148 BPM — Mid-Tempo Punk", "notes": "Starts slow/ominous on the acoustic, builds into steady driving strumming.", "chordpro": "{section: Intro}\n[Em]  [C]  [G]  [D]  (x2)\n\n{section: Verse 1}\n[Em]Born with a number, [C]given a name\n[G]Taught how to play an un[D]winnable game\n[Em]Punching a clock from [C]nine until five\n[G]Barely remembering [D]how to feel alive\n\n{section: Pre-Chorus}\n[C]And nobody noticed the [G]day he stopped trying\n[Am]Living a life that was [B7]really just dying\n\n{section: Chorus}\n[Em]Here lies John [C]Smith, [G]average man [D]\n[Em]Followed every [C]rule of the [G]master plan [D]\n[C]Died at thirty, [G]buried at seventy-[D]five\n[C]Never once took a [B7]chance while a[Em]live\n\n{section: Verse 2}\n[Em]Bought the right car and [C]mowed the front lawn\n[G]Woke up one morning and [D]youth was all gone\n[Em]Watched the world happen [C]on Channel Four\n[G]Locked every bolt on his [D]suburban door\n\n{section: Chorus}\n[Em]Here lies John [C]Smith, [G]average man [D]\n[Em]Followed every [C]rule of the [G]master plan [D]\n[C]Died at thirty, [G]buried at seventy-[D]five\n[C]Never once took a [B7]chance while a[Em]live\n\n{section: Outro}\n[C]Rest in [G]peace, [D]John [Em]Smith\n[C]Just another [B7]suburban [Em]myth"}, {"id": 18, "title": "I Must Be Hateful", "artist": "Lagwagon", "key": "C", "capo": 0, "tempo": "166 BPM — Melodic Skate Punk", "notes": "Joey Cape acoustic solo style: crisp open chords, let the vocal melody shine.", "chordpro": "{section: Intro}\n[C]  [G]  [Am]  [F]  (x2)\n\n{section: Verse 1}\n[C]I keep a list of all the [G]things I despise\n[Am]Every fake smile and the [F]alibi lies\n[C]People talking loud just to [G]hear their own sound\n[Am]Dragging everybody in the [F]room back down\n\n{section: Pre-Chorus}\n[Dm]Maybe the problem isn't [F]everyone else\n[G]Maybe I'm just sick of myself\n\n{section: Chorus}\n[C]I must be [G]hateful, I [Am]must be cold [F]\n[C]Getting bitter way be[G]fore I get old [F]\n[Am]Can't seem to find the [F]good anymore\n[C]Locking every window and [G]bolting the [C]door\n\n{section: Verse 2}\n[C]Cynical jokes at the [G]end of the bar\n[Am]Judging everybody by the [F]make of their car\n[C]You told me once that I was [G]losing my grace\n[Am]Now I see it written all [F]over my face\n\n{section: Chorus}\n[C]I must be [G]hateful, I [Am]must be cold [F]\n[C]Getting bitter way be[G]fore I get old [F]\n[Am]Can't seem to find the [F]good anymore\n[C]Locking every window and [G]bolting the [C]door\n\n{section: Outro}\n[Am]I must be [F]hateful, [C]yeah I [G]know\n[F]Hardest habit [G]to let [C]go"}, {"id": 19, "title": "It's a Fact", "artist": "The Vandals", "key": "G", "capo": 0, "tempo": "176 BPM — Fast Pop-Punk", "notes": "Keep it snappy and upbeat; clean chord hits on the pre-chorus.", "chordpro": "{section: Intro}\n[G]  [C]  [D]  [G]  (x2)\n\n{section: Verse 1}\n[G]You can argue all night till you're [C]blue in the face\n[D]Running around in a [G]circular race\n[G]Making excuses for the [C]things that you do\n[D]Everybody sees right [G]through you\n\n{section: Chorus}\n[C]It's a fact, [G]you can't take it [D]back [G]\n[C]Once the truth hits the [G]railroad [D]track\n[Em]No denying what is [C]plain to see\n[G]It's a fact, [D]plain as [G]can be\n\n{section: Verse 2}\n[G]Check the calendar, [C]look at the score\n[D]We've been down this road [G]ten times before\n[G]Save your breath for [C]somebody new\n[D]Nobody's buying what you're [G]selling here too\n\n{section: Chorus}\n[C]It's a fact, [G]you can't take it [D]back [G]\n[C]Once the truth hits the [G]railroad [D]track\n[Em]No denying what is [C]plain to see\n[G]It's a fact, [D]plain as [G]can be\n\n{section: Outro}\n[C]It's a fact, [D]it's a fact [G]\n[C]No turning [D]back [G]"}, {"id": 20, "title": "Green Light", "artist": "Punchline", "key": "A", "capo": 0, "tempo": "148 BPM — Upbeat Pop-Punk (37 Everywhere)", "notes": "2006 classic from 37 Everywhere; big open A, E, F#m, D chords.", "chordpro": "{section: Intro}\n[A]  [E]  [F#m]  [D]  (x2)\n\n{section: Verse 1}\n[A]Sitting at the intersection [E]waiting for a sign\n[F#m]Engine idling at the [D]yellow line\n[A]We've been hesitant for [E]way too long\n[F#m]Second-guessing every [D]single song\n\n{section: Pre-Chorus}\n[Bm]Take your foot off the [D]brake tonight\n[E]We don't need to wait for the morning light\n\n{section: Chorus}\n[A]Give me a [E]green light, [F#m]let's go [D]now\n[A]We'll figure [E]out the when and [D]how\n[F#m]No more stalling on the [D]side of the road\n[A]Light the fuse and [E]let it ex[A]plode\n\n{section: Verse 2}\n[A]Windows down on the [E]turnpike west\n[F#m]Putting every crazy [D]plan to the test\n[A]If we crash then we [E]crash in style\n[F#m]At least we made it for a [D]little while\n\n{section: Chorus}\n[A]Give me a [E]green light, [F#m]let's go [D]now\n[A]We'll figure [E]out the when and [D]how\n[F#m]No more stalling on the [D]side of the road\n[A]Light the fuse and [E]let it ex[A]plode\n\n{section: Outro}\n[D]Green light, [E]green light, [F#m]burn the [D]night\n[A]Everything's [E]gonna be al[A]right"}, {"id": 21, "title": "State Crimes", "artist": "National Razor", "key": "Em", "capo": 0, "tempo": "164 BPM — Hard-Hitting Street Punk", "notes": "Heavy rhythmic down-up strumming; emphasize the bass runs on Em to C.", "chordpro": "{section: Intro}\n[Em]  [C]  [D]  [Em]  (x2)\n\n{section: Verse 1}\n[Em]Behind closed doors in the [C]capitol hall\n[D]Writing new laws with their [Em]backs to the wall\n[Em]Badges and suits on the [C]taxpayer dime\n[D]Calling their robbery [Em]keeping the time\n\n{section: Chorus}\n[C]State crimes [G]hidden in [D]broad day[Em]light\n[C]Who's gonna [G]police the [D]men in [Em]white?\n[C]Flags draped [G]over the [D]bodies they [Em]leave\n[C]No justice [D]hidden up a [Em]senator's sleeve\n\n{section: Verse 2}\n[Em]Helicopters circling [C]over the street\n[D]Boots marching down to a [Em]corporate beat\n[Em]Tear gas rising in the [C]evening breeze\n[D]Asking the people to [Em]get on their knees\n\n{section: Chorus}\n[C]State crimes [G]hidden in [D]broad day[Em]light\n[C]Who's gonna [G]police the [D]men in [Em]white?\n[C]Flags draped [G]over the [D]bodies they [Em]leave\n[C]No justice [D]hidden up a [Em]senator's sleeve\n\n{section: Outro}\n[C]State crimes, [D]never for[Em]got\n[C]Rotting the [D]system from the [Em]inside out"}, {"id": 22, "title": "Take Cover", "artist": "Acceptance", "key": "G", "capo": 0, "tempo": "134 BPM — Anthemic Alt-Rock", "notes": "Big dynamic lift from palm-muted verse into wide-open chorus.", "chordpro": "{section: Intro}\n[Em]  [C]  [G]  [D]  (x2)\n\n{section: Verse 1}\n[Em]Static on the wire, [C]clouds turning gray\n[G]Watch the horizon [D]slipping away\n[Em]We built a fortress [C]out of paper and glass\n[G]Hoping the storm was [D]just gonna pass\n\n{section: Pre-Chorus}\n[C]Hear the thunder rolling [D]over the bay\n[Em]Nothing left to do and [D]nothing left to say\n\n{section: Chorus}\n[G]Take cover, [D]hold onto [Em]me [C]\n[G]When the sky comes [D]crashing down in[C]to the sea\n[Em]We'll weather [C]every single [G]wave to[D]night\n[C]Take cover [D]till the morning [G]light\n\n{section: Verse 2}\n[Em]Sirens wailing down an [C]empty street\n[G]Rain hammering down at our [D]tired feet\n[Em]Keep your head low when the [C]windows shake\n[G]We're bending hard but we [D]won't break\n\n{section: Chorus}\n[G]Take cover, [D]hold onto [Em]me [C]\n[G]When the sky comes [D]crashing down in[C]to the sea\n[Em]We'll weather [C]every single [G]wave to[D]night\n[C]Take cover [D]till the morning [G]light\n\n{section: Outro}\n[Em]Take cover, [C]take cover\n[G]Hold onto [D]one an[G]other"}, {"id": 23, "title": "Minimum Wage", "artist": "Fenix TX", "key": "C", "capo": 0, "tempo": "178 BPM — Fast Pop-Punk", "notes": "Super fun acoustic crowd singalong; keep the rhythm tight and bouncy.", "chordpro": "{section: Intro}\n[C]  [G]  [Am]  [F]  (x2)\n\n{section: Verse 1}\n[C]Flipping burgers on a [G]Friday night\n[Am]Underneath the buzzing [F]fluorescent light\n[C]Grease on my shirt and a [G]hat on my head\n[Am]Wishing that I stayed back [F]home in bed\n\n{section: Chorus}\n[C]Working for [G]minimum [Am]wage [F]\n[C]Trapped inside a [G]minimum [F]cage\n[Am]Counting pennies till the [F]weekend comes\n[C]Living life on [G]table [C]crumbs\n\n{section: Verse 2}\n[C]Manager yelling 'bout the [G]drive-thru line\n[Am]Clocking out at eleven [F]fifty-nine\n[C]Gas tank's empty and the [G]rent is due\n[Am]Still got a song to [F]sing for you\n\n{section: Chorus}\n[C]Working for [G]minimum [Am]wage [F]\n[C]Trapped inside a [G]minimum [F]cage\n[Am]Counting pennies till the [F]weekend comes\n[C]Living life on [G]table [C]crumbs\n\n{section: Outro}\n[F]Minimum [G]wage! [C]Minimum [Am]wage!\n[F]Turning an[G]other [C]page"}, {"id": 24, "title": "Goodbyes On Tape", "artist": "Eniac", "key": "Am", "capo": 0, "tempo": "122 BPM — Mid-Tempo Acoustic Punk", "notes": "From Empty Hearts, Broken Bottles; let the open chords breathe.", "chordpro": "{section: Intro}\n[Am]  [F]  [C]  [G]  (x2)\n\n{section: Verse 1}\n[Am]Found an old cassette in the [F]glovebox drawer\n[C]Voices from a winter we don't [G]live anymore\n[Am]Static hiss before the [F]first chord hits\n[C]Piecing all the memories [G]back into bits\n\n{section: Chorus}\n[F]All our good[C]byes on [G]tape [Am]\n[F]Spinning round the [C]reels we [G]couldn't escape\n[Am]Press play [F]once in the [C]middle of the [G]night\n[F]Just to hear your [G]voice sound al[Am]right\n\n{section: Verse 2}\n[Am]Empty hearts and broken [F]bottles on the floor\n[C]Swearing that we'd never [G]walk out that door\n[Am]Magnetic ribbon stretched [F]thin and worn\n[C]Fading out before the [G]break of dawn\n\n{section: Chorus}\n[F]All our good[C]byes on [G]tape [Am]\n[F]Spinning round the [C]reels we [G]couldn't escape\n[Am]Press play [F]once in the [C]middle of the [G]night\n[F]Just to hear your [G]voice sound al[Am]right\n\n{section: Outro}\n[F]Click stop, [G]rewind the [Am]year\n[F]Wish you were [G]still right [Am]here"}, {"id": 25, "title": "Willing and Able", "artist": "Noah Kahan", "key": "G", "capo": 0, "tempo": "104 BPM — Folk-Americana Fingerpick/Strum", "notes": "Fingerpick or soft thumb-brush on Verse 1, build into full folk strum on Chorus.", "chordpro": "{section: Intro}\n[G]  [C]  [Em]  [D]  (x2)\n\n{section: Verse 1}\n[G]Mud on my boots from the [C]backyard thaw\n[Em]Coldest damn winter that this [D]town ever saw\n[G]You asked if I was ready for the [C]weight of the year\n[Em]I poured another cup and [D]pulled up a chair\n\n{section: Pre-Chorus}\n[Am]My hands are rough and my [C]back is sore\n[G]Still standing right here [D]at your door\n\n{section: Chorus}\n[G]I am willing and [D]able, [Em]steady as [C]stone\n[G]Even when the [D]darkness chills you [C]right to the bone\n[Em]Lay all your [C]heavy burdens [G]down on the [D]table\n[C]Honey, I am [D]willing and [G]able\n\n{section: Verse 2}\n[G]Pine trees bending in the [C]northern wind\n[Em]Starting over where we've [D]already been\n[G]I ain't got much, just a [C]heart that stays\n[Em]Through the long December [D]and the rainy days\n\n{section: Chorus}\n[G]I am willing and [D]able, [Em]steady as [C]stone\n[G]Even when the [D]darkness chills you [C]right to the bone\n[Em]Lay all your [C]heavy burdens [G]down on the [D]table\n[C]Honey, I am [D]willing and [G]able\n\n{section: Outro}\n[C]Willing and [G]able, [D]here till the [Em]end\n[C]More than a [D]lover, always your [G]friend"}, {"id": 26, "title": "Come on Brain, Play That Dream Where I'm With Her", "artist": "For When You Can't Breathe", "key": "D", "capo": 0, "tempo": "118 BPM — Midwest Emo Acoustic", "notes": "Twinkly open D/Bm/G/A voicings; let open strings ring out.", "chordpro": "{section: Intro}\n[D]  [Bm]  [G]  [A]  (x2)\n\n{section: Verse 1}\n[D]Two in the morning staring [Bm]up at the ceiling\n[G]Chasing the ghost of a [A]half-remembered feeling\n[D]Pillow's still cold on the [Bm]other side\n[G]Nowhere left for a [A]memory to hide\n\n{section: Chorus}\n[G]Come on brain, [A]play that dream where I'm [D]with her [Bm]\n[G]Back in October by the [A]river in the [D]winter\n[G]Give me five [A]minutes before the [Bm]alarm goes [G]off\n[D]Where the night is [A]quiet and the [G]light is [D]soft\n\n{section: Verse 2}\n[D]Coffee goes cold on the [Bm]kitchen counter\n[G]Counting the days since I [A]last was around her\n[D]Close my eyes tight just to [Bm]set the scene\n[G]Living half my life in a [A]waking dream\n\n{section: Chorus}\n[G]Come on brain, [A]play that dream where I'm [D]with her [Bm]\n[G]Back in October by the [A]river in the [D]winter\n[G]Give me five [A]minutes before the [Bm]alarm goes [G]off\n[D]Where the night is [A]quiet and the [G]light is [D]soft\n\n{section: Outro}\n[Bm]Play that [G]dream, [D]play it a[A]gain\n[G]Till the morning [A]sunlight breaks [D]in"}];
+
+let songs = JSON.parse(localStorage.getItem('gig_songbook_v1')) || DEFAULT_SONGS;
+let currentIndex = 0;
+let transposeMap = {}; // songId -> semitones
+let fontSize = 16;
+let scrollInterval = null;
+
+const NOTES_SHARP = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+const NOTES_FLAT  = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
+
+function transposeChord(chord, semitones) {
+  if (!semitones) return chord;
+  return chord.replace(/^([A-G][#b]?)(.*)$/, (_, root, suffix) => {
+    let idx = NOTES_SHARP.indexOf(root);
+    if (idx === -1) idx = NOTES_FLAT.indexOf(root);
+    if (idx === -1) return chord;
+    let newIdx = (idx + semitones % 12 + 12) % 12;
+    const useFlats = root.includes('b') || ['F', 'Bb', 'Eb', 'Ab', 'Db', 'Gm', 'Cm', 'Fm'].includes(root);
+    const newRoot = useFlats ? NOTES_FLAT[newIdx] : NOTES_SHARP[newIdx];
+    // Also transpose slash bass note if present
+    const fixedSuffix = suffix.replace(/\/([A-G][#b]?)/, (__, bass) => {
+      let bIdx = NOTES_SHARP.indexOf(bass);
+      if (bIdx === -1) bIdx = NOTES_FLAT.indexOf(bass);
+      if (bIdx === -1) return '/' + bass;
+      let nbIdx = (bIdx + semitones % 12 + 12) % 12;
+      return '/' + (useFlats ? NOTES_FLAT[nbIdx] : NOTES_SHARP[nbIdx]);
+    });
+    return newRoot + fixedSuffix;
+  });
+}
+
+function renderChordPro(rawText, semitones) {
+  const lines = rawText.split('\n');
+  let html = '';
+  for (let line of lines) {
+    const trimmed = line.trim();
+    if (!trimmed) continue;
+    const secMatch = trimmed.match(/^\{section:\s*(.+?)\}$/i);
+    if (secMatch) {
+      html += `<div class="section-label">${secMatch[1]}</div>`;
+      continue;
+    }
+    // Parse [Chord]Lyric into two aligned monospace lines
+    let chordRow = '';
+    let lyricRow = '';
+    let i = 0;
+    while (i < line.length) {
+      if (line[i] === '[') {
+        const closeIdx = line.indexOf(']', i);
+        if (closeIdx !== -1) {
+          const rawChord = line.slice(i + 1, closeIdx);
+          const tChord = transposeChord(rawChord, semitones);
+          // Pad chordRow so it aligns with current lyricRow position
+          while (chordRow.length < lyricRow.length) chordRow += ' ';
+          chordRow += tChord + ' ';
+          i = closeIdx + 1;
+          continue;
+        }
+      }
+      lyricRow += line[i];
+      if (chordRow.length < lyricRow.length) chordRow += ' ';
+      i++;
+    }
+    const hasChords = chordRow.trim().length > 0;
+    const hasLyrics = lyricRow.trim().length > 0;
+    html += `<div class="lyric-block">`;
+    if (hasChords) html += `<div class="chord-line">${escapeHtml(chordRow.trimEnd())}</div>`;
+    if (hasLyrics) html += `<div class="lyric-line">${escapeHtml(lyricRow)}</div>`;
+    html += `</div>`;
+  }
+  return html;
+}
+
+function escapeHtml(str) {
+  return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function renderSidebar() {
+  const filter = document.getElementById('search-input').value.toLowerCase();
+  const listEl = document.getElementById('song-list');
+  listEl.innerHTML = '';
+  songs.forEach((song, idx) => {
+    if (filter && !song.title.toLowerCase().includes(filter) && !song.artist.toLowerCase().includes(filter)) {
+      return;
+    }
+    const semi = transposeMap[song.id] || 0;
+    const activeKey = transposeChord(song.key, semi);
+    const div = document.createElement('div');
+    div.className = 'song-item' + (idx === currentIndex ? ' active' : '');
+    div.innerHTML = `
+      <span class="song-num">${idx + 1}.</span>
+      <div class="song-info" onclick="selectSong(${idx})">
+        <div class="song-title">${escapeHtml(song.title)}</div>
+        <div class="song-artist">${escapeHtml(song.artist)}</div>
+      </div>
+      <span class="song-key-badge">${activeKey}</span>
+      <div class="reorder-btns">
+        <button title="Move up" onclick="moveSong(${idx}, -1)">▲</button>
+        <button title="Move down" onclick="moveSong(${idx}, 1)">▼</button>
+      </div>
+    `;
+    listEl.appendChild(div);
+  });
+}
+
+function renderCurrentSong() {
+  const song = songs[currentIndex];
+  const semi = transposeMap[song.id] || 0;
+  const activeKey = transposeChord(song.key, semi);
+  document.getElementById('chart-title').textContent = `${currentIndex + 1}. ${song.title}`;
+  document.getElementById('chart-artist').textContent = song.artist;
+  document.getElementById('chart-tempo').textContent = song.tempo;
+  document.getElementById('chart-notes').textContent = song.notes || '';
+  document.getElementById('display-key').textContent = activeKey + (semi ? ` (${semi > 0 ? '+' + semi : semi})` : '');
+  document.getElementById('chart-body').innerHTML = renderChordPro(song.chordpro, semi);
+  document.getElementById('edit-textarea').value = song.chordpro;
+  document.getElementById('chart-container').scrollTop = 0;
+  renderSidebar();
+}
+
+function selectSong(idx) {
+  currentIndex = idx;
+  document.getElementById('edit-panel').style.display = 'none';
+  document.getElementById('chart-body').style.display = 'block';
+  renderCurrentSong();
+  document.getElementById('sidebar').classList.remove('open');
+}
+
+function prevSong() {
+  selectSong((currentIndex - 1 + songs.length) % songs.length);
+}
+
+function nextSong() {
+  selectSong((currentIndex + 1) % songs.length);
+}
+
+function moveSong(idx, dir) {
+  const target = idx + dir;
+  if (target < 0 || target >= songs.length) return;
+  const currentSongId = songs[currentIndex].id;
+  const temp = songs[idx];
+  songs[idx] = songs[target];
+  songs[target] = temp;
+  currentIndex = songs.findIndex(s => s.id === currentSongId);
+  localStorage.setItem('gig_songbook_v1', JSON.stringify(songs));
+  renderCurrentSong();
+}
+
+function transpose(delta) {
+  const id = songs[currentIndex].id;
+  transposeMap[id] = (transposeMap[id] || 0) + delta;
+  renderCurrentSong();
+}
+
+function resetTranspose() {
+  const id = songs[currentIndex].id;
+  transposeMap[id] = 0;
+  renderCurrentSong();
+}
+
+function changeFont(delta) {
+  fontSize = Math.max(12, Math.min(26, fontSize + delta));
+  document.documentElement.style.setProperty('--font-size', fontSize + 'px');
+}
+
+function toggleAutoScroll() {
+  const btn = document.getElementById('scroll-btn');
+  if (scrollInterval) {
+    clearInterval(scrollInterval);
+    scrollInterval = null;
+    btn.textContent = 'Auto-Scroll: Off';
+  } else {
+    btn.textContent = 'Auto-Scroll: On';
+    scrollInterval = setInterval(() => {
+      document.getElementById('chart-container').scrollBy(0, 1);
+    }, 55);
+  }
+}
+
+function toggleEdit() {
+  const panel = document.getElementById('edit-panel');
+  const body = document.getElementById('chart-body');
+  const isEditing = panel.style.display === 'block';
+  panel.style.display = isEditing ? 'none' : 'block';
+  body.style.display = isEditing ? 'block' : 'none';
+}
+
+function saveEdit() {
+  songs[currentIndex].chordpro = document.getElementById('edit-textarea').value;
+  localStorage.setItem('gig_songbook_v1', JSON.stringify(songs));
+  toggleEdit();
+  renderCurrentSong();
+}
+
+function exportJSON() {
+  const blob = new Blob([JSON.stringify(songs, null, 2)], {type: 'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'acoustic-setlist-backup.json';
+  a.click();
+}
+
+function toggleTheme() {
+  document.body.classList.toggle('light-mode');
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+function printBook() {
+  const book = document.getElementById('print-book');
+  book.innerHTML = songs.map((song, idx) => {
+    const semi = transposeMap[song.id] || 0;
+    const activeKey = transposeChord(song.key, semi);
+    return `
+      <div class="print-page">
+        <div class="print-header">
+          <h2>${idx + 1}. ${escapeHtml(song.title)} — ${escapeHtml(song.artist)}</h2>
+          <span><strong>Key: ${activeKey}</strong> • Standard Tuning</span>
+        </div>
+        <div class="print-meta">${escapeHtml(song.tempo)} ${song.notes ? ' | ' + escapeHtml(song.notes) : ''}</div>
+        <div class="print-columns">
+          ${renderChordPro(song.chordpro, semi)}
+        </div>
+      </div>
+    `;
+  }).join('');
+  window.print();
+}
+
+document.getElementById('search-input').addEventListener('input', renderSidebar);
+document.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+  if (e.key === 'ArrowRight') nextSong();
+  if (e.key === 'ArrowLeft') prevSong();
+});
+
+renderCurrentSong();
+</script>
+</body>
+</html>
