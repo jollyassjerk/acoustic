@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Acoustic Bar Gig Songbook</title>
+<style>
+  :root {
+    --bg: #111317;
+    --panel: #191c22;
+    --panel-hover: #222730;
+    --border: #2c323d;
+    --text: #eef1f6;
+    --muted: #9aa3b2;
+    --accent: #f59e0b;
+    --accent-dim: rgba(245, 158, 11, 0.15);
+    --chord: #38bdf8;
+    --section: #fbbf24;
+    --danger: #ef4444;
+    --success: #22c55e;
+    --font-size: 16px;
+  }
+
+  body.light-mode {
+    --bg: #f8fafc;
+    --panel: #ffffff;
+    --panel-hover: #f1f5f9;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --muted: #475569;
+    --accent: #b45309;
+    --accent-dim: rgba(180, 83, 9, 0.1);
+    --chord: #0369a1;
+    --section: #b45309;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* Sidebar */
+  #sidebar {
+    width: 315px;
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    transition: transform 0.25s ease;
+    z-index: 20;
+  }
+  .sidebar-header {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .sidebar-header h1 {
+    margin: 0 0 3px 0;
+    font-size: 1.02rem;
+    letter-spacing: 0.02em;
+    color: var(--accent);
+  }
+  .sidebar-sub {
+    font-size: 0.76rem;
+    color: var(--muted);
+  }
+  .search-box {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 6px;
+  }
+  .search-box input {
+    flex: 1;
+    min-width: 0;
+    padding: 7px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 0.88rem;
+  }
+  #song-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 6px;
+  }
+  .song-item {
+    padding: 8px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid transparent;
+    margin-bottom: 3px;
+  }
+  .song-item:hover { background: var(--panel-hover); }
+  .song-item.active {
+    background: var(--accent-dim);
+    border-color: var(--accent);
+  }
+  .song-num {
+    font-family: monospace;
+    font-size: 0.8rem;
+    color: var(--muted);
+    width: 22px;
+    flex-shrink: 0;
+  }
+  .song-info {
+    flex: 1;
+    min-width: 0;
+  }
+  .song-title {
+    font-weight: 600;
+    font-size: 0.87rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .song-artist {
+    font-size: 0.74rem;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .song-key-badge {
+    font-family: monospace;
+    font-size: 0.74rem;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--chord);
+    flex-shrink: 0;
+  }
+  .reorder-btns {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .reorder-btns button {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 0.65rem;
+    padding: 0 3px;
+    line-height: 1;
+  }
+  .reorder-btns button:hover { color: var(--accent); }
+
+  .sidebar-footer {
+    padding: 10px 12px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  /* Main Stage */
+  #main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    height: 100vh;
+  }
+  #toolbar {
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    justify-content: space-between;
+  }
+  .tool-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  button.btn {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 0.82rem;
+    cursor: pointer;
+    font-weight: 500;
+  }
+  button.btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  button.btn.primary {
+    background: var(--accent);
+    color: #111;
+    border-color: var(--accent);
+    font-weight: 700;
+  }
+  button.btn.github {
+    background: #1f2937;
+    color: #f9fafb;
+    border-color: #4b5563;
+    font-weight: 600;
+  }
+  button.btn.github:hover {
+    border-color: var(--success);
+    color: var(--success);
+  }
+  button.btn.danger {
+    border-color: var(--danger);
+    color: var(--danger);
+  }
+  button.btn.danger:hover {
+    background: var(--danger);
+    color: #fff;
+  }
+  .pill {
+    font-family: monospace;
+    font-size: 0.82rem;
+    padding: 4px 8px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+  }
+
+  /* Chart Viewport */
+  #chart-container {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px 32px 80px 32px;
+    max-width: 960px;
+    width: 100%;
+    margin: 0 auto;
+  }
+  .chart-header {
+    border-bottom: 2px solid var(--border);
+    padding-bottom: 12px;
+    margin-bottom: 18px;
+  }
+  .chart-header h2 {
+    margin: 0 0 6px 0;
+    font-size: 1.65rem;
+  }
+  .chart-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+  .chart-meta span strong { color: var(--text); }
+  .chart-notes {
+    margin-top: 8px;
+    font-size: 0.85rem;
+    color: var(--accent);
+    font-style: italic;
+  }
+
+  /* Monospace Chord + Lyric Rendering */
+  .chart-body {
+    font-family: "Courier Prime", "Roboto Mono", Consolas, Menlo, monospace;
+    font-size: var(--font-size);
+    line-height: 1.45;
+  }
+  .section-label {
+    color: var(--section);
+    font-weight: 700;
+    margin-top: 18px;
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    font-size: 0.85em;
+    letter-spacing: 0.06em;
+  }
+  .lyric-block {
+    margin-bottom: 6px;
+    white-space: pre;
+    overflow-x: auto;
+  }
+  .chord-line {
+    color: var(--chord);
+    font-weight: 700;
+    min-height: 1.15em;
+  }
+  .lyric-line {
+    color: var(--text);
+  }
+
+  /* Full Metadata + Chart Edit Form */
+  #edit-panel {
+    display: none;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+    margin-top: 10px;
+  }
+  .edit-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .field-group label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .field-group input {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 0.92rem;
+  }
+  .field-group input:focus, #edit-panel textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  #edit-panel textarea {
+    width: 100%;
+    height: 360px;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    font-family: "Courier Prime", Consolas, monospace;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .edit-actions {
+    margin-top: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  /* Toast notification */
+  #toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: var(--success);
+    color: #052e16;
+    font-weight: 700;
+    padding: 10px 16px;
+    border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    font-size: 0.88rem;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(10px);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 100;
+  }
+  #toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Print All Book Container (Hidden on screen) */
+  #print-book { display: none; }
+
+  /* Mobile toggle */
+  #menu-toggle { display: none; }
+  @media (max-width: 780px) {
+    #sidebar {
+      position: fixed;
+      top: 0; bottom: 0; left: 0;
+      transform: translateX(-100%);
+    }
+    #sidebar.open { transform: translateX(0); }
+    #menu-toggle { display: inline-block; }
+    #chart-container { padding: 16px; }
+  }
+
+  /* Print Styles: Clean White Paper, 1 Song Per Page */
+  @media print {
+    body {
+      background: #fff !important;
+      color: #000 !important;
+      height: auto;
+      overflow: visible;
+      display: block;
+    }
+    #sidebar, #toolbar, #chart-container, #toast { display: none !important; }
+    #print-book {
+      display: block !important;
+    }
+    .print-page {
+      page-break-after: always;
+      break-after: page;
+      padding: 0.25in;
+    }
+    .print-page:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
+    .print-header {
+      border-bottom: 2px solid #000;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+    .print-header h2 { margin: 0; font-size: 18pt; color: #000; }
+    .print-meta { font-size: 10pt; color: #333; margin-bottom: 10px; }
+    .print-columns {
+      column-count: 2;
+      column-gap: 24px;
+      font-family: "Courier Prime", Consolas, monospace;
+      font-size: 10.5pt;
+      line-height: 1.32;
+    }
+    .section-label { color: #000; text-decoration: underline; margin-top: 10px; }
+    .chord-line { color: #000; font-weight: 800; }
+    .lyric-line { color: #111; }
+    .lyric-block { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<aside id="sidebar">
+  <div class="sidebar-header">
+    <div>
+      <h1>ACOUSTIC BAR SETLIST</h1>
+      <div class="sidebar-sub" id="song-count-label">26 Songs • Standard Tuning</div>
+    </div>
+    <button class="btn primary" onclick="addNewSong()" title="Add a new song">+ Song</button>
+  </div>
+  <div class="search-box">
+    <input type="text" id="search-input" placeholder="Filter song or artist...">
+  </div>
+  <div id="song-list"></div>
+  <div class="sidebar-footer">
+    <button class="btn github" onclick="copyForGitHub()" title="Copies updated DEFAULT_SONGS line for GitHub index.html">Copy for GitHub (index.html)</button>
+    <div style="display:flex; gap:6px;">
+      <button class="btn" style="flex:1;" onclick="exportJSON()">Export .json</button>
+      <button class="btn" style="flex:1;" onclick="resetAllToDefault()" title="Discard local browser edits and reload code defaults">Reset Local</button>
+    </div>
+  </div>
+</aside>
+
+<main id="main">
+  <div id="toolbar">
+    <div class="tool-group">
+      <button class="btn" id="menu-toggle" onclick="toggleSidebar()">☰ Setlist</button>
+      <button class="btn" onclick="prevSong()">◀ Prev</button>
+      <button class="btn" onclick="nextSong()">Next ▶</button>
+      <span class="pill">Key: <strong id="display-key">Em</strong></span>
+      <button class="btn" onclick="transpose(-1)">-1</button>
+      <button class="btn" onclick="transpose(1)">+1</button>
+      <button class="btn" onclick="resetTranspose()">0</button>
+    </div>
+    <div class="tool-group">
+      <button class="btn" onclick="changeFont(-1)">A-</button>
+      <button class="btn" onclick="changeFont(1)">A+</button>
+      <button class="btn" id="scroll-btn" onclick="toggleAutoScroll()">Scroll: Off</button>
+      <button class="btn" id="edit-toggle-btn" onclick="toggleEdit()">Edit Song</button>
+      <button class="btn github" onclick="copyForGitHub()">Copy for GitHub</button>
+      <button class="btn" onclick="toggleTheme()">Theme</button>
+      <button class="btn primary" onclick="printBook()">Print Book</button>
+    </div>
+  </div>
+
+  <div id="chart-container">
+    <div class="chart-header" id="chart-header-view">
+      <h2 id="chart-title"></h2>
+      <div class="chart-meta">
+        <span>Artist: <strong id="chart-artist"></strong></span>
+        <span>Tuning: <strong>Standard (E A D G B E)</strong></span>
+        <span>Feel: <strong id="chart-tempo"></strong></span>
+      </div>
+      <div class="chart-notes" id="chart-notes"></div>
+    </div>
+
+    <div id="chart-body" class="chart-body"></div>
+
+    <div id="edit-panel">
+      <div class="edit-grid">
+        <div class="field-group">
+          <label for="edit-title">Song Title</label>
+          <input type="text" id="edit-title" placeholder="Song title">
+        </div>
+        <div class="field-group">
+          <label for="edit-artist">Artist</label>
+          <input type="text" id="edit-artist" placeholder="Artist name">
+        </div>
+        <div class="field-group">
+          <label for="edit-key">Default Key</label>
+          <input type="text" id="edit-key" placeholder="e.g. G, Em, C, Am">
+        </div>
+        <div class="field-group">
+          <label for="edit-tempo">Tempo / Feel</label>
+          <input type="text" id="edit-tempo" placeholder="e.g. 135 BPM — Driving Strum">
+        </div>
+      </div>
+      <div class="field-group" style="margin-bottom:12px;">
+        <label for="edit-notes">Stage Notes / Capo / Intro Cue</label>
+        <input type="text" id="edit-notes" placeholder="e.g. Palm mute verse, big open chorus">
+      </div>
+      <div class="field-group">
+        <label for="edit-textarea">Lyrics & Chords (ChordPro format: put chords in brackets like [Am]Lyrics)</label>
+        <textarea id="edit-textarea"></textarea>
+      </div>
+      <div class="edit-actions">
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn primary" onclick="saveEdit()">Save Changes</button>
+          <button class="btn" onclick="toggleEdit()">Cancel</button>
+          <button class="btn github" onclick="saveAndCopyGitHub()">Save & Copy for GitHub</button>
+        </div>
+        <button class="btn danger" onclick="deleteCurrentSong()">Delete Song</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div id="print-book"></div>
+<div id="toast">Copied to clipboard!</div>
+
+<script>
+const DEFAULT_SONGS = [{"id": 1, "title": "Skeleton Crew (Acoustic)", "artist": "ENIAC (Corey Pellerin)", "key": "Em", "tempo": "Mid-tempo Acoustic", "notes": "Acoustic arrangement; open ringing minor chords.", "chordpro": "{section: Verse 1}\n[Em]Paste lyrics here...\n\n{section: Chorus}\n[G]  [D]  [Em]  [C]"}, {"id": 2, "title": "Sorrow (Live Acoustic)", "artist": "Bad Religion (Greg Graffin)", "key": "Am", "tempo": "116 BPM — Driving Acoustic Strum", "notes": "Greg Graffin live acoustic style: let Am, F, C, G ring full and clear.", "chordpro": "{section: Intro}\n[Am]  [F]  [C]  [G]  (x2)\n\n{section: Verse 1}\n[Am]Father can you [F]hear me? How have I [C]let you down? [G]\n[Am]I curse the day that [F]I was born and all the [C]sorrow in this [G]town\n[Am]Let it [F]rain upon me, [C]wash away my [G]pride\n[Am]Until there's nothing [F]left of me, no [C]place for me to [G]hide\n\n{section: Chorus}\n[F]There will be [C]sorrow, [G]there will be [Am]sorrow\n[F]And there will be [C]sorrow no [G]more\n[F]There will be [C]sorrow, [G]there will be [Am]sorrow\n[F]And there will be [C]sorrow no [G]more\n\n{section: Verse 2}\n[Am]When all soldiers [F]lay their weapons [C]down [G]\n[Am]Or when all kings and [F]all queens relinquish [C]their crowns [G]\n[Am]When the only [F]true Messiah rescues [C]us from our[G]selves\n[Am]It's easy to [F]imagine there'll be [C]sorrow no [G]more\n\n{section: Chorus}\n[F]There will be [C]sorrow, [G]there will be [Am]sorrow\n[F]And there will be [C]sorrow no [G]more\n[F]There will be [C]sorrow, [G]there will be [Am]sorrow\n[F]And there will be [C]sorrow no [G]more\n\n{section: Bridge}\n[Am]Yeah, well [F]sorrow, [C]sorrow, [G]sorrow\n[Am]There will be [F]sorrow, [C]sorrow, [G]sorrow\n[F]When the [G]mountains crumble [Am]into the sea\n[F]And the [G]river runs dry, [C]finally [G]free\n\n{section: Chorus / Outro}\n[F]There will be [C]sorrow, [G]there will be [Am]sorrow\n[F]And there will be [C]sorrow no [G]more\n[F]There will be [C]sorrow, [G]there will be [Am]sorrow\n[F]And there will be [C]sorrow no [G]more [Am]"}, {"id": 3, "title": "...And We Thought Nation-States Were a Bad Idea", "artist": "Propagandhi", "key": "G", "tempo": "165 BPM — Fast Folk-Punk Strum", "notes": "G - D - Em - C works great in Standard acoustic.", "chordpro": "{section: Verse 1}\n[G]Paste lyrics here...\n\n{section: Chorus}\n[G]  [D]  [Em]  [C]"}, {"id": 4, "title": "Don't Tell the Boys", "artist": "Petey", "key": "C", "tempo": "134 BPM — Punchy Acoustic", "notes": "Palm-muted eighth-note pulse in verses, open up on chorus.", "chordpro": "{section: Verse 1}\n[C]Paste lyrics here...\n\n{section: Chorus}\n[F]  [C]  [G]  [Am]"}, {"id": 5, "title": "Running on Fumes", "artist": "Good Riddance", "key": "Em", "tempo": "172 BPM — Fast Melodic Punk", "notes": "Drive hard on downstrokes; minor-to-major lift on chorus.", "chordpro": "{section: Verse 1}\n[Em]Paste lyrics here...\n\n{section: Chorus}\n[G]  [D]  [Em]  [C]"}, {"id": 6, "title": "Mother Superior", "artist": "Good Riddance", "key": "Am", "tempo": "178 BPM — Fast Melodic Punk", "notes": "Aggressive acoustic strumming; accent off-beats in chorus.", "chordpro": "{section: Verse 1}\n[Am]Paste lyrics here...\n\n{section: Chorus}\n[C]  [G]  [Am]  [F]"}, {"id": 7, "title": "Freakish", "artist": "Saves The Day", "key": "G", "tempo": "112 BPM — Swaying 4/4 Acoustic", "notes": "Recorded in Eb; Standard G major shapes sound lush on acoustic.", "chordpro": "{section: Verse 1}\n[G]Paste lyrics here...\n\n{section: Chorus}\n[C]  [G]  [D]  [Em]"}, {"id": 8, "title": "This Is Not an Exit", "artist": "Saves The Day", "key": "D", "tempo": "124 BPM — Crisp Acoustic", "notes": "Bright open D, Bm, G, A voicings.", "chordpro": "{section: Verse 1}\n[D]Paste lyrics here...\n\n{section: Chorus}\n[D]  [A]  [Bm]  [G]"}, {"id": 9, "title": "Handwritten", "artist": "The Gaslight Anthem", "key": "C", "tempo": "126 BPM — Americana Rock Strum", "notes": "Brian Fallon acoustic staple: big open C, Am, F, G chords.", "chordpro": "{section: Verse 1}\n[C]Paste lyrics here...\n\n{section: Chorus}\n[C]  [G]  [Am]  [F]"}, {"id": 10, "title": "Leave It Alone", "artist": "NOFX", "key": "G", "tempo": "184 BPM — Up-Tempo Skate Punk", "notes": "Recorded in Eb; Standard G-D-Em-C translates cleanly.", "chordpro": "{section: Verse 1}\n[G]Paste lyrics here...\n\n{section: Chorus}\n[C]  [G]  [D]  [Em]"}, {"id": 11, "title": "Light Up Ahead", "artist": "Further Seems Forever", "key": "E", "tempo": "132 BPM — Soaring Emo-Rock", "notes": "Let open B and high E strings drone over E, C#m, A, B shapes.", "chordpro": "{section: Verse 1}\n[E]Paste lyrics here...\n\n{section: Chorus}\n[E]  [B]  [C#m]  [A]"}, {"id": 12, "title": "Nothing's Really True", "artist": "Statues On Fire", "key": "Am", "tempo": "168 BPM — Melodic Hardcore/Punk", "notes": "Brazilian melodic punk drive.", "chordpro": "{section: Verse 1}\n[Am]Paste lyrics here...\n\n{section: Chorus}\n[F]  [C]  [G]  [Am]"}, {"id": 13, "title": "I'm a Loner Dottie, a Rebel", "artist": "The Get Up Kids (Matt Pryor Acoustic)", "key": "G", "tempo": "138 BPM — Indie/Emo Acoustic", "notes": "Matt Pryor acoustic vibe: bouncy strumming, crisp chord stops.", "chordpro": "{section: Verse 1}\n[G]Paste lyrics here...\n\n{section: Chorus}\n[G]  [D]  [Em]  [C]"}, {"id": 14, "title": "Strangled", "artist": "Osker", "key": "Em", "tempo": "152 BPM — Raw Punk Acoustic", "notes": "Hard downstrokes, let minor tension build.", "chordpro": "{section: Verse 1}\n[Em]Paste lyrics here...\n\n{section: Chorus}\n[C]  [G]  [D]  [Em]"}, {"id": 15, "title": "Can't Hardly Wait", "artist": "The Replacements", "key": "D", "tempo": "136 BPM — Loose Garage-Rock Strum", "notes": "Paul Westerberg classic: keep it loose, ragged, and joyful.", "chordpro": "{section: Intro}\n[D]  [G]  [A]  [D]  (x2)\n\n{section: Verse 1}\n[D]I'll write you a letter [G]tomorrow\n[A]Tonight I can't hold a [D]pen\n[D]Someone's got a stamp that I can [G]borrow\n[A]I promise not to blow the address a[D]gain\n\n{section: Chorus}\n[G]Lights that [A]flash in the [D]evening\n[G]Through a [A]hole in the [Bm]drapes\n[G]I'll be [A]home when I'm [D]sleeping [Bm]\n[G]I can't [A]hardly [D]wait\n\n{section: Verse 2}\n[D]I can't wait, hardly [G]wait\n[A]To see you [D]again\n[D]Jesus rides beside me [G]\n[A]He never buys any [D]smokes\n\n{section: Chorus}\n[G]Lights that [A]flash in the [D]evening\n[G]Through a [A]hole in the [Bm]drapes\n[G]I'll be [A]home when I'm [D]sleeping [Bm]\n[G]I can't [A]hardly [D]wait\n\n{section: Bridge}\n[Bm]Attitude and [G]plan\n[D]Are two different [A]things\n[Bm]I'll see you when I [G]land\n[A]And hear the choir sing\n\n{section: Outro}\n[G]I can't [A]hardly [D]wait [Bm]\n[G]I can't [A]hardly [D]wait"}, {"id": 16, "title": "Skate or Die", "artist": "Teenage Bottlerocket", "key": "A", "tempo": "190 BPM — Fast Ramones-Core", "notes": "Straight eighth-note downstrokes!", "chordpro": "{section: Verse 1}\n[A]Paste lyrics here...\n\n{section: Chorus}\n[D]  [A]  [E]  [A]"}, {"id": 17, "title": "The Death of John Smith", "artist": "NOFX", "key": "Em", "tempo": "148 BPM — Mid-Tempo Punk", "notes": "Starts slow/ominous on acoustic, builds into steady driving strumming.", "chordpro": "{section: Verse 1}\n[Em]Paste lyrics here...\n\n{section: Chorus}\n[Em]  [C]  [G]  [D]"}, {"id": 18, "title": "I Must Be Hateful", "artist": "Lagwagon", "key": "C", "tempo": "166 BPM — Melodic Skate Punk", "notes": "Joey Cape acoustic solo style: crisp open chords.", "chordpro": "{section: Verse 1}\n[C]Paste lyrics here...\n\n{section: Chorus}\n[C]  [G]  [Am]  [F]"}, {"id": 19, "title": "It's a Fact", "artist": "The Vandals", "key": "G", "tempo": "176 BPM — Fast Pop-Punk", "notes": "Keep it snappy and upbeat.", "chordpro": "{section: Verse 1}\n[G]Paste lyrics here...\n\n{section: Chorus}\n[C]  [G]  [D]  [G]"}, {"id": 20, "title": "Green Light", "artist": "Punchline", "key": "A", "tempo": "148 BPM — Upbeat Pop-Punk (37 Everywhere)", "notes": "2006 release from 37 Everywhere; big open A, E, F#m, D chords.", "chordpro": "{section: Verse 1}\n[A]Paste lyrics here...\n\n{section: Chorus}\n[A]  [E]  [F#m]  [D]"}, {"id": 21, "title": "State Crimes", "artist": "National Razor", "key": "Em", "tempo": "164 BPM — Hard-Hitting Street Punk", "notes": "Heavy rhythmic down-up strumming.", "chordpro": "{section: Verse 1}\n[Em]Paste lyrics here...\n\n{section: Chorus}\n[C]  [G]  [D]  [Em]"}, {"id": 22, "title": "Take Cover", "artist": "Acceptance", "key": "G", "tempo": "134 BPM — Anthemic Alt-Rock", "notes": "Dynamic lift from palm-muted verse into wide-open chorus.", "chordpro": "{section: Verse 1}\n[Em]Paste lyrics here...\n\n{section: Chorus}\n[G]  [D]  [Em]  [C]"}, {"id": 23, "title": "Minimum Wage", "artist": "Fenix TX", "key": "C", "tempo": "178 BPM — Fast Pop-Punk", "notes": "Keep the rhythm tight and bouncy.", "chordpro": "{section: Verse 1}\n[C]Paste lyrics here...\n\n{section: Chorus}\n[C]  [G]  [Am]  [F]"}, {"id": 24, "title": "Goodbyes On Tape", "artist": "Eniac", "key": "Am", "tempo": "122 BPM — Mid-Tempo Acoustic Punk", "notes": "From Empty Hearts, Broken Bottles; let open chords breathe.", "chordpro": "{section: Verse 1}\n[Am]Paste lyrics here...\n\n{section: Chorus}\n[F]  [C]  [G]  [Am]"}, {"id": 25, "title": "Willing and Able", "artist": "Noah Kahan", "key": "G", "tempo": "104 BPM — Folk-Americana Fingerpick/Strum", "notes": "Fingerpick or soft thumb-brush on Verse 1, build into full folk strum on Chorus.", "chordpro": "{section: Verse 1}\n[G]Paste lyrics here...\n\n{section: Chorus}\n[G]  [D]  [Em]  [C]"}, {"id": 26, "title": "Come on Brain, Play That Dream Where I'm With Her", "artist": "For When You Can't Breathe", "key": "D", "tempo": "118 BPM — Midwest Emo Acoustic", "notes": "Twinkly open D/Bm/G/A voicings; let open strings ring out.", "chordpro": "{section: Verse 1}\n[D]Paste lyrics here...\n\n{section: Chorus}\n[G]  [A]  [D]  [Bm]"}];
+
+const STORAGE_KEY = 'gig_songbook_v1';
+let songs = JSON.parse(localStorage.getItem(STORAGE_KEY)) || JSON.parse(JSON.stringify(DEFAULT_SONGS));
+let currentIndex = 0;
+let transposeMap = {}; // songId -> semitones
+let fontSize = 16;
+let scrollInterval = null;
+
+const NOTES_SHARP = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+const NOTES_FLAT  = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
+
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2800);
+}
+
+function persistSongs() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(songs));
+}
+
+function transposeChord(chord, semitones) {
+  if (!semitones) return chord;
+  return chord.replace(/^([A-G][#b]?)(.*)$/, (_, root, suffix) => {
+    let idx = NOTES_SHARP.indexOf(root);
+    if (idx === -1) idx = NOTES_FLAT.indexOf(root);
+    if (idx === -1) return chord;
+    let newIdx = (idx + semitones % 12 + 12) % 12;
+    const useFlats = root.includes('b') || ['F', 'Bb', 'Eb', 'Ab', 'Db', 'Gm', 'Cm', 'Fm'].includes(root);
+    const newRoot = useFlats ? NOTES_FLAT[newIdx] : NOTES_SHARP[newIdx];
+    const fixedSuffix = suffix.replace(/\/([A-G][#b]?)/, (__, bass) => {
+      let bIdx = NOTES_SHARP.indexOf(bass);
+      if (bIdx === -1) bIdx = NOTES_FLAT.indexOf(bass);
+      if (bIdx === -1) return '/' + bass;
+      let nbIdx = (bIdx + semitones % 12 + 12) % 12;
+      return '/' + (useFlats ? NOTES_FLAT[nbIdx] : NOTES_SHARP[nbIdx]);
+    });
+    return newRoot + fixedSuffix;
+  });
+}
+
+function renderChordPro(rawText, semitones) {
+  const lines = (rawText || '').split('\n');
+  let html = '';
+  for (let line of lines) {
+    const trimmed = line.trim();
+    if (!trimmed) continue;
+    const secMatch = trimmed.match(/^\{section:\s*(.+?)\}$/i);
+    if (secMatch) {
+      html += `<div class="section-label">${escapeHtml(secMatch[1])}</div>`;
+      continue;
+    }
+    let chordRow = '';
+    let lyricRow = '';
+    let i = 0;
+    while (i < line.length) {
+      if (line[i] === '[') {
+        const closeIdx = line.indexOf(']', i);
+        if (closeIdx !== -1) {
+          const rawChord = line.slice(i + 1, closeIdx);
+          const tChord = transposeChord(rawChord, semitones);
+          while (chordRow.length < lyricRow.length) chordRow += ' ';
+          chordRow += tChord + ' ';
+          i = closeIdx + 1;
+          continue;
+        }
+      }
+      lyricRow += line[i];
+      if (chordRow.length < lyricRow.length) chordRow += ' ';
+      i++;
+    }
+    const hasChords = chordRow.trim().length > 0;
+    const hasLyrics = lyricRow.trim().length > 0;
+    html += `<div class="lyric-block">`;
+    if (hasChords) html += `<div class="chord-line">${escapeHtml(chordRow.trimEnd())}</div>`;
+    if (hasLyrics) html += `<div class="lyric-line">${escapeHtml(lyricRow)}</div>`;
+    html += `</div>`;
+  }
+  return html;
+}
+
+function escapeHtml(str) {
+  return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function renderSidebar() {
+  const filter = document.getElementById('search-input').value.toLowerCase();
+  const listEl = document.getElementById('song-list');
+  document.getElementById('song-count-label').textContent = `${songs.length} Songs • Standard Tuning`;
+  listEl.innerHTML = '';
+  songs.forEach((song, idx) => {
+    if (filter && !song.title.toLowerCase().includes(filter) && !song.artist.toLowerCase().includes(filter)) {
+      return;
+    }
+    const semi = transposeMap[song.id] || 0;
+    const activeKey = transposeChord(song.key || 'G', semi);
+    const div = document.createElement('div');
+    div.className = 'song-item' + (idx === currentIndex ? ' active' : '');
+    div.innerHTML = `
+      <span class="song-num">${idx + 1}.</span>
+      <div class="song-info" onclick="selectSong(${idx})">
+        <div class="song-title">${escapeHtml(song.title)}</div>
+        <div class="song-artist">${escapeHtml(song.artist)}</div>
+      </div>
+      <span class="song-key-badge">${escapeHtml(activeKey)}</span>
+      <div class="reorder-btns">
+        <button title="Move up" onclick="moveSong(${idx}, -1)">▲</button>
+        <button title="Move down" onclick="moveSong(${idx}, 1)">▼</button>
+      </div>
+    `;
+    listEl.appendChild(div);
+  });
+}
+
+function renderCurrentSong() {
+  if (!songs.length) {
+    document.getElementById('chart-title').textContent = 'No songs in setlist';
+    document.getElementById('chart-artist').textContent = '';
+    document.getElementById('chart-tempo').textContent = '';
+    document.getElementById('chart-notes').textContent = 'Click "+ Song" in the sidebar to add one.';
+    document.getElementById('chart-body').innerHTML = '';
+    renderSidebar();
+    return;
+  }
+  if (currentIndex >= songs.length) currentIndex = songs.length - 1;
+  const song = songs[currentIndex];
+  const semi = transposeMap[song.id] || 0;
+  const activeKey = transposeChord(song.key || 'G', semi);
+  document.getElementById('chart-title').textContent = `${currentIndex + 1}. ${song.title}`;
+  document.getElementById('chart-artist').textContent = song.artist;
+  document.getElementById('chart-tempo').textContent = song.tempo || '';
+  document.getElementById('chart-notes').textContent = song.notes || '';
+  document.getElementById('display-key').textContent = activeKey + (semi ? ` (${semi > 0 ? '+' + semi : semi})` : '');
+  document.getElementById('chart-body').innerHTML = renderChordPro(song.chordpro, semi);
+
+  // Populate edit inputs
+  document.getElementById('edit-title').value = song.title || '';
+  document.getElementById('edit-artist').value = song.artist || '';
+  document.getElementById('edit-key').value = song.key || '';
+  document.getElementById('edit-tempo').value = song.tempo || '';
+  document.getElementById('edit-notes').value = song.notes || '';
+  document.getElementById('edit-textarea').value = song.chordpro || '';
+
+  document.getElementById('chart-container').scrollTop = 0;
+  renderSidebar();
+}
+
+function setEditMode(open) {
+  const panel = document.getElementById('edit-panel');
+  const body = document.getElementById('chart-body');
+  const header = document.getElementById('chart-header-view');
+  const btn = document.getElementById('edit-toggle-btn');
+  panel.style.display = open ? 'block' : 'none';
+  body.style.display = open ? 'none' : 'block';
+  header.style.display = open ? 'none' : 'block';
+  btn.textContent = open ? 'Close Editor' : 'Edit Song';
+}
+
+function toggleEdit() {
+  const isOpen = document.getElementById('edit-panel').style.display === 'block';
+  setEditMode(!isOpen);
+}
+
+function saveEdit() {
+  const song = songs[currentIndex];
+  song.title = document.getElementById('edit-title').value.trim() || 'Untitled Song';
+  song.artist = document.getElementById('edit-artist').value.trim() || 'Unknown Artist';
+  song.key = document.getElementById('edit-key').value.trim() || 'G';
+  song.tempo = document.getElementById('edit-tempo').value.trim();
+  song.notes = document.getElementById('edit-notes').value.trim();
+  song.chordpro = document.getElementById('edit-textarea').value;
+  persistSongs();
+  setEditMode(false);
+  renderCurrentSong();
+  showToast('Saved locally! Click "Copy for GitHub" to update repo.');
+}
+
+function saveAndCopyGitHub() {
+  saveEdit();
+  copyForGitHub();
+}
+
+function addNewSong() {
+  const maxId = songs.reduce((m, s) => Math.max(m, s.id || 0), 0);
+  const newSong = {
+    id: maxId + 1,
+    title: 'New Song',
+    artist: 'Artist Name',
+    key: 'G',
+    tempo: 'Mid-tempo Acoustic',
+    notes: '',
+    chordpro: '{section: Verse 1}\n[G]First line of lyrics [D]here\n\n{section: Chorus}\n[C]Chorus lyrics [G]here'
+  };
+  songs.push(newSong);
+  currentIndex = songs.length - 1;
+  persistSongs();
+  renderCurrentSong();
+  setEditMode(true);
+  document.getElementById('sidebar').classList.remove('open');
+}
+
+function deleteCurrentSong() {
+  if (!songs.length) return;
+  const title = songs[currentIndex].title;
+  if (!confirm(`Delete "${title}" from the setlist?`)) return;
+  songs.splice(currentIndex, 1);
+  if (currentIndex >= songs.length) currentIndex = Math.max(0, songs.length - 1);
+  persistSongs();
+  setEditMode(false);
+  renderCurrentSong();
+  showToast(`Deleted "${title}"`);
+}
+
+function copyForGitHub() {
+  // If editor is currently open, grab unsaved form values first so nothing is lost
+  if (document.getElementById('edit-panel').style.display === 'block' && songs.length) {
+    const song = songs[currentIndex];
+    song.title = document.getElementById('edit-title').value.trim() || song.title;
+    song.artist = document.getElementById('edit-artist').value.trim() || song.artist;
+    song.key = document.getElementById('edit-key').value.trim() || song.key;
+    song.tempo = document.getElementById('edit-tempo').value.trim();
+    song.notes = document.getElementById('edit-notes').value.trim();
+    song.chordpro = document.getElementById('edit-textarea').value;
+    persistSongs();
+  }
+  const payload = 'const DEFAULT_SONGS = ' + JSON.stringify(songs) + ';';
+  navigator.clipboard.writeText(payload).then(() => {
+    showToast('Copied DEFAULT_SONGS line! Paste over line in GitHub index.html.');
+  }).catch(() => {
+    prompt('Copy this line and paste over const DEFAULT_SONGS in GitHub index.html:', payload);
+  });
+}
+
+function resetAllToDefault() {
+  if (!confirm('Discard your local browser edits and reload the hardcoded GitHub defaults?')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  songs = JSON.parse(JSON.stringify(DEFAULT_SONGS));
+  currentIndex = 0;
+  setEditMode(false);
+  renderCurrentSong();
+  showToast('Reset to GitHub file defaults');
+}
+
+function selectSong(idx) {
+  currentIndex = idx;
+  setEditMode(false);
+  renderCurrentSong();
+  document.getElementById('sidebar').classList.remove('open');
+}
+
+function prevSong() {
+  if (!songs.length) return;
+  selectSong((currentIndex - 1 + songs.length) % songs.length);
+}
+
+function nextSong() {
+  if (!songs.length) return;
+  selectSong((currentIndex + 1) % songs.length);
+}
+
+function moveSong(idx, dir) {
+  const target = idx + dir;
+  if (target < 0 || target >= songs.length) return;
+  const currentSongId = songs[currentIndex].id;
+  const temp = songs[idx];
+  songs[idx] = songs[target];
+  songs[target] = temp;
+  currentIndex = songs.findIndex(s => s.id === currentSongId);
+  persistSongs();
+  renderCurrentSong();
+}
+
+function transpose(delta) {
+  if (!songs.length) return;
+  const id = songs[currentIndex].id;
+  transposeMap[id] = (transposeMap[id] || 0) + delta;
+  renderCurrentSong();
+}
+
+function resetTranspose() {
+  if (!songs.length) return;
+  const id = songs[currentIndex].id;
+  transposeMap[id] = 0;
+  renderCurrentSong();
+}
+
+function changeFont(delta) {
+  fontSize = Math.max(12, Math.min(26, fontSize + delta));
+  document.documentElement.style.setProperty('--font-size', fontSize + 'px');
+}
+
+function toggleAutoScroll() {
+  const btn = document.getElementById('scroll-btn');
+  if (scrollInterval) {
+    clearInterval(scrollInterval);
+    scrollInterval = null;
+    btn.textContent = 'Scroll: Off';
+  } else {
+    btn.textContent = 'Scroll: On';
+    scrollInterval = setInterval(() => {
+      document.getElementById('chart-container').scrollBy(0, 1);
+    }, 55);
+  }
+}
+
+function exportJSON() {
+  const blob = new Blob([JSON.stringify(songs, null, 2)], {type: 'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'acoustic-setlist-backup.json';
+  a.click();
+}
+
+function toggleTheme() {
+  document.body.classList.toggle('light-mode');
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+function printBook() {
+  const book = document.getElementById('print-book');
+  book.innerHTML = songs.map((song, idx) => {
+    const semi = transposeMap[song.id] || 0;
+    const activeKey = transposeChord(song.key || 'G', semi);
+    return `
+      <div class="print-page">
+        <div class="print-header">
+          <h2>${idx + 1}. ${escapeHtml(song.title)} — ${escapeHtml(song.artist)}</h2>
+          <span><strong>Key: ${escapeHtml(activeKey)}</strong> • Standard Tuning</span>
+        </div>
+        <div class="print-meta">${escapeHtml(song.tempo || '')} ${song.notes ? ' | ' + escapeHtml(song.notes) : ''}</div>
+        <div class="print-columns">
+          ${renderChordPro(song.chordpro, semi)}
+        </div>
+      </div>
+    `;
+  }).join('');
+  window.print();
+}
+
+document.getElementById('search-input').addEventListener('input', renderSidebar);
+document.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+  if (e.key === 'ArrowRight') nextSong();
+  if (e.key === 'ArrowLeft') prevSong();
+});
+
+renderCurrentSong();
+</script>
+</body>
+</html>
