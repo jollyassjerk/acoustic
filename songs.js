@@ -24,41 +24,66 @@ const DEFAULT_SONGS = [
     artist: `Bad Religion (Greg Graffin)`,
     key: `Em`,
     notes: `Greg's live acoustic take: Em–C–D–G, capo 2 optional. Verse and chorus both ride that four-chord loop.`,
-    chordpro: `
-      {section: Intro}
-      Em C D G
-      Let me take you to the hurting ground
-      
-      C G D
-      Where all good men are trampled down
-      
-      G C D Em
-      Just to settle a bet that could not be won
-      
-      C D G
-      Between a prideful father and his son
-      
-      Em C D G
-      Will you guide me now, for I can't see
-      
-      C G D
-      A reason for the suffering and this long misery
-      
-      G C D Em
-      What if every living soul could be upright and strong
-      
-      C D G
-      Well, then I do imagine...
-      
-      {section: Chorus}
-      Em C G
-      There will be sorrow
-      
-      Em C G
-      Yeah there will be sorrow
-      
-      Em C G Em D G
-      And there will be sorrow, no more
+    chordpro: `Em              C       D        G
+Let me take you to the hurting ground
+               C       G        D
+Where all good men are trampled down
+        G        C              D      Em
+Just to settle a bet that could not be won
+          C        D             G
+Between a prideful father and his son
+Em                C        D       G
+Will you guide me now, for I can't see
+                 C                G      D
+A reason for the suffering and this long misery
+        G            C               D          Em
+What if every living soul could be upright and strong
+      C      D    G
+Well, then I do imagine...
+ 
+[Chorus]
+           Em  C  G
+There will be sorrow
+                Em  C  G
+Yeah there will be sorrow
+               Em C  G    Em D     G
+And there will be sorrow, no more
+ 
+[Verse 2]
+ 
+Em         C                D       G
+When all soldiers lay their weapons down
+            C             Em       G              D
+Or when all kings and all queens relinquish their crowns
+            G           C             D           Em
+Or when the only true messiah rescues us from ourselves
+     C    D    G
+It's easy to imagine...
+ 
+[Chorus]
+           Em  C  G
+There will be sorrow
+                Em  C  G
+Yeah there will be sorrow
+               Em C  G    Em D     G
+And there will be sorrow, no more… No more
+ 
+(Huum) (Same chords as “When all the soldiers lay…” to “… rescues us from 
+ourselves)
+ 
+ 
+           Em  C  G
+There will be sorrow
+                Em  C  G
+Yeah there will be sorrow
+               Em C  G    Em D
+And there will be sorrow, no more
+           Em  C  G
+There will be sorrow
+                Em  C  G
+Yeah there will be sorrow
+               Em C  G    Em D     G
+And there will be sorrow, no more… no more
     `,
     links: {
       youtubeMusic: `https://music.youtube.com/search?q=Bad%20Religion%20%28Greg%20Graffin%29%20Sorrow%20%28Live%20Acoustic%29`,

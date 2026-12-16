@@ -740,6 +740,21 @@ function renderChordPro(rawText, semitones) {
         html += `<div class="section-label">${escapeHtml(secMatch[1])}</div>`;
         continue;
       }
+      // Bare chord line (no brackets): "Em  C  D  G" -> clickable chords
+      // Preserve original spacing for alignment with lyrics above/below
+      if (!line.includes('[')) {
+        const tokens = line.trim().split(/(\s+)/);
+        if (tokens.length > 0 && tokens.every(t => /^\s+$/.test(t) || CHORD_RE.test(t))) {
+          const chordHtml = tokens.map(t => {
+            if (/^\s+$/.test(t)) return t;
+            const tChord = transposeChord(t, semitones);
+            const label = escapeHtml(tChord);
+            return `<span class="chord-btn" data-chord="${label}" onclick="playChord('${label}')">${label}</span>`;
+          }).join('');
+          html += `<div class="lyric-block"><div class="chord-line">${chordHtml}</div></div>`;
+          continue;
+        }
+      }
       let chordHtml = '';
       let chordVisLen = 0;
       let lyricRow = '';
