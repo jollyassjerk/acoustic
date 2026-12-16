@@ -724,7 +724,7 @@ function transposeChord(chord, semitones) {
 }
 
 function renderChordPro(rawText, semitones) {
-  const lines = rawText || [];
+  const lines = (rawText || '').split('\n');
   let html = '';
   // Mode detect: if any non-section, non-blank line contains '[', use inline bracket mode.
   const useInline = lines.some(l => {
