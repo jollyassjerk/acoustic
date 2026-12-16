@@ -306,6 +306,7 @@
   .fret .dot.root { fill: var(--section); }
   .fret .open { fill: none; stroke: var(--text); stroke-width: 2; }
   .fret .muted { fill: none; stroke: var(--muted); stroke-width: 2; }
+  .fret-label { font: 600 10px system-ui; fill: var(--muted); text-anchor: middle; }
   .fret .dot, .fret .open { cursor: pointer; }
   .fret .dot:hover, .fret .open:hover { filter: brightness(1.25); }
   .chord-btn { cursor: pointer; color: var(--chord); text-decoration: underline; text-decoration-color: rgba(56,189,248,0.35); }
@@ -1058,7 +1059,8 @@ function songChords(song){
 
 function chordSVG(name, shape){
   if(!shape) return `<div class="chord-diagram"><div class="chord-name" onclick="playChord('${escapeHtml(name)}')" style="cursor:pointer">${escapeHtml(name)}</div><div style="font-size:.7rem;color:var(--muted);">no shape</div></div>`;
-  const W=140, H=170, sx=[16,42,68,94,120,146];
+  const W=190, H=170, sx=[22,48,74,100,126,152];
+  const stringNames=['E','A','D','G','B','e'];
   const fingered = shape.filter(f=>f!==null && f!==0);
   const startF = fingered.length ? Math.max(0, Math.min(Math.min(...fingered)-1, 8)) : 0;
   const endF = startF + 4;
@@ -1069,25 +1071,29 @@ function chordSVG(name, shape){
   for(let i=0;i<6;i++){
     svg += `<line class="string" x1="${sx[i]}" y1="${nutY}" x2="${sx[i]}" y2="${nutY+fretH*4}"/>`;
   }
-  svg += `<line class="nut" x1="8" y1="${nutY}" x2="152" y2="${nutY}"/>`;
+  svg += `<line class="nut" x1="10" y1="${nutY}" x2="174" y2="${nutY}"/>`;
   for(let f=1;f<=4;f++){
     const y = nutY + fretH*f;
-    svg += `<line class="fretline" x1="8" y1="${y}" x2="152" y2="${y}"/>`;
-    svg += `<text x="158" y="${nutY + fretH*f - 4}" class="frettext">${startF+f}</text>`;
+    svg += `<line class="fretline" x1="10" y1="${y}" x2="174" y2="${y}"/>`;
+    svg += `<text x="178" y="${nutY + fretH*f - 4}" class="frettext">${startF+f}</text>`;
+  }
+  for(let i=0;i<6;i++){
+    svg += `<text class="fret-label" x="${sx[i]}" y="${nutY+fretH*4+18}">${escapeHtml(stringNames[i])}</text>`;
   }
   for(let s=0;s<6;s++){
     const f = shape[s];
     const x = sx[s];
-    if(f===null){ svg += `<text x="${x-4}" y="${nutY-10}" class="fret" style="fill:var(--muted);">x</text>`; continue; }
-    const noteIdx = (openIdx[s] + f) % 12;
+    const noteIdx = (openIdx[s] + (f||0)) % 12;
+    const noteName = chromatic[noteIdx];
     const isRoot = chordRootIdx>=0 && noteIdx===chordRootIdx;
+    if(f===null){ svg += `<text x="${x-4}" y="${nutY-10}" class="fret" style="fill:var(--muted);">x</text>`; continue; }
     if(f===0){
-      svg += `<circle class="open ${isRoot?'root':''}" cx="${x}" cy="${nutY-6}" r="6" onclick="playFretNote(${s},0)" style="cursor:pointer"/>`;
+      svg += `<circle class="open ${isRoot?'root':''}" cx="${x}" cy="${nutY-6}" r="6" onclick="playFretNote(${s},0)" style="cursor:pointer" title="${escapeHtml(noteName)} (open)"/>`;
       continue;
     }
     if(f < startF+1 || f > endF) continue;
-    const y = nutY + fretH*(f - startF);
-    svg += `<circle class="dot ${isRoot?'root':''}" cx="${x}" cy="${y}" r="7" onclick="playFretNote(${s},${f})" style="cursor:pointer"/>`;
+    const y = nutY + fretH*(f - startF) - fretH*0.35;
+    svg += `<circle class="dot ${isRoot?'root':''}" cx="${x}" cy="${y}" r="7" onclick="playFretNote(${s},${f})" style="cursor:pointer" title="${escapeHtml(noteName)}"/>`;
   }
   svg += `</svg>`;
   return `<div class="chord-diagram"><div class="chord-name" onclick="playChord('${escapeHtml(name)}')" style="cursor:pointer">${escapeHtml(name)}</div>${svg}</div>`;
@@ -1100,7 +1106,6 @@ function renderFretboard(){
   if(!song){ box.innerHTML=''; hint.textContent=''; return; }
   box.innerHTML='';
   if(fbMode==='chords'){
-    const chords = songChords(song).map(shapeFor).filter(Boolean);
     const shown = [];
     const names = songChords(song);
     names.forEach(n => {
@@ -1118,14 +1123,17 @@ function renderFretboard(){
     for(let i=0;i<6;i++) svg += `<line class="string" x1="${sx[i]}" y1="${nutY}" x2="${sx[i]}" y2="${nutY+fretH*5}"/>`;
     svg += `<line class="nut" x1="10" y1="${nutY}" x2="290" y2="${nutY}"/>`;
     for(let f=1;f<=5;f++){ svg += `<line class="fretline" x1="10" y1="${nutY+fretH*f}" x2="290" y2="${nutY+fretH*f}"/>`; svg += `<text x="298" y="${nutY+fretH*f-4}" class="frettext">${f}</text>`; }
+    const sNames=['E','A','D','G','B','e'];
+    for(let i=0;i<6;i++) svg += `<text class="fret-label" x="${sx[i]}" y="${nutY+fretH*5+18}">${escapeHtml(sNames[i])}</text>`;
     for(let s=0;s<6;s++){
       for(let f=0;f<=5;f++){
         const idx = (openIdx[s] + f) % 12;
         if(!set.has(idx)) continue;
         const deg = scale.indexOf(idx);
-        const y = f===0 ? nutY-6 : nutY + fretH*f;
+        const y = f===0 ? nutY-6 : nutY + fretH*f - fretH*0.35;
         const cls = deg===0 ? 'dot root' : 'dot';
-        svg += `<circle class="${cls}" cx="${sx[s]}" cy="${y}" r="${deg===0?7:5}" onclick="playFretNote(${s},${f})" style="cursor:pointer"/>`;
+        const noteName = chromatic[idx];
+        svg += `<circle class="${cls}" cx="${sx[s]}" cy="${y}" r="${deg===0?7:5}" onclick="playFretNote(${s},${f})" style="cursor:pointer" title="${escapeHtml(noteName)}${f===0?' (open)':''}"/>`;
       }
     }
     svg += `</svg>`;
@@ -1133,7 +1141,6 @@ function renderFretboard(){
     hint.textContent = 'Filled dots = notes in key. Large dot = root. Open strings shown at nut.';
   }
 }
-
 renderCurrentSong();
 
 </script>
