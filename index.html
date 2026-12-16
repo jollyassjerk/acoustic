@@ -42,7 +42,7 @@
     color: var(--text);
     display: flex;
     height: 100vh;
-    overflow: hidden;
+    overflow-y: auto;
   }
 
   /* Sidebar */
@@ -305,7 +305,12 @@
   .fret .dot { fill: var(--accent); }
   .fret .dot.root { fill: var(--section); }
   .fret .open { fill: none; stroke: var(--text); stroke-width: 2; }
-  .fret .muted { fill: none; stroke: var(--muted); stroke-width: 2; }  .btn.fretboard { background: var(--panel-hover); border-color: var(--border); }
+  .fret .muted { fill: none; stroke: var(--muted); stroke-width: 2; }
+  .fret .dot, .fret .open { cursor: pointer; }
+  .fret .dot:hover, .fret .open:hover { filter: brightness(1.25); }
+  .chord-btn { cursor: pointer; color: var(--chord); text-decoration: underline; text-decoration-color: rgba(56,189,248,0.35); }
+  .chord-btn:hover { color: var(--chord); text-decoration-color: var(--chord); }
+  .btn.fretboard { background: var(--panel-hover); border-color: var(--border); }
 
   /* Monospace Chord + Lyric Rendering */
   .chart-body {
@@ -522,7 +527,6 @@
       <button class="btn" id="edit-toggle-btn" onclick="toggleEdit()">Edit Song</button>
       <button class="btn github" onclick="copyForGitHub()">Copy for GitHub</button>
       <button class="btn" onclick="toggleTheme()">Theme</button>
-      <button class="btn fretboard" onclick="toggleFretboard()">Fretboard</button>
       <button class="btn primary" onclick="printBook()">Print Book</button>
     </div>
   </div>
@@ -544,7 +548,7 @@
 
     <div id="chart-body" class="chart-body"></div>
 
-    <div id="fretboard-wrap" style="display:none; margin-top:14px;">
+    <div id="fretboard-wrap" style="margin-top:14px;">
       <div class="fb-tabs">
         <button class="fb-tab active" onclick="setFbMode('chords')">Chord shapes</button>
         <button class="fb-tab" onclick="setFbMode('scale')">Key scale</button>
@@ -604,6 +608,54 @@ let transposeMap = {}; // songId -> semitones
 let fontSize = 16;
 let scrollInterval = null;
 
+/* ---------- Browser audio (Web Audio API, no external files) ---------- */
+let audioCtx = null;
+function startAudio(){
+  if(!audioCtx){ audioCtx = new (window.AudioContext||window.webkitAudioContext)(); }
+  if(audioCtx.state==='suspended') audioCtx.resume();
+  return audioCtx;
+}
+const openMidi = [40,45,50,55,59,64]; // E2 A2 D3 G3 B3 E4 (low to high)
+function midiFreq(m){ return 440 * Math.pow(2, (m-69)/12); }
+function playNote(midi, when){
+  const ctx = startAudio();
+  const t = when === undefined ? ctx.currentTime : when;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(midiFreq(midi), t);
+  gain.gain.setValueAtTime(0.22, t);
+  gain.gain.exponentialRampToValueAtTime(0.0004, t + 0.5);
+  osc.connect(gain); gain.connect(ctx.destination);
+  osc.start(t); osc.stop(t + 0.6);
+}
+function chordRootMidi(name){
+  const m = name.match(/^([A-G])(#?)/);
+  if(!m) return null;
+  const idx = chromatic.indexOf(m[1]) + (m[2]?1:0);
+  return 40 + ((idx - 4 + 12) % 12);
+}
+function playChord(name){
+  startAudio();
+  const sh = shapeFor(name);
+  const ctx = startAudio();
+  const base = ctx.currentTime;
+  if(sh){
+    sh.forEach((f, s)=>{
+      if(f===null || f===undefined) return;
+      playNote(openMidi[s] + f, base + s*0.035);
+    });
+  } else {
+    const r = chordRootMidi(name);
+    if(r !== null) playNote(r, base);
+    else showToast('No shape for '+name);
+  }
+}
+function playFretNote(s, f){
+  playNote(openMidi[s] + f);
+}
+
+
 const NOTES_SHARP = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const NOTES_FLAT  = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
 
@@ -649,7 +701,8 @@ function renderChordPro(rawText, semitones) {
       html += `<div class="section-label">${escapeHtml(secMatch[1])}</div>`;
       continue;
     }
-    let chordRow = '';
+    let chordHtml = '';
+    let chordVisLen = 0;
     let lyricRow = '';
     let i = 0;
     while (i < line.length) {
@@ -658,20 +711,22 @@ function renderChordPro(rawText, semitones) {
         if (closeIdx !== -1) {
           const rawChord = line.slice(i + 1, closeIdx);
           const tChord = transposeChord(rawChord, semitones);
-          while (chordRow.length < lyricRow.length) chordRow += ' ';
-          chordRow += tChord + ' ';
+          const label = escapeHtml(tChord);
+          while (chordVisLen < lyricRow.length) { chordHtml += ' '; chordVisLen++; }
+          chordHtml += `<span class="chord-btn" data-chord="${label}" onclick="playChord('${label}')">${label}</span>`;
+          chordVisLen += tChord.length;
           i = closeIdx + 1;
           continue;
         }
       }
       lyricRow += line[i];
-      if (chordRow.length < lyricRow.length) chordRow += ' ';
+      while (chordVisLen < lyricRow.length) { chordHtml += ' '; chordVisLen++; }
       i++;
     }
-    const hasChords = chordRow.trim().length > 0;
+    const hasChords = chordHtml.trim().length > 0;
     const hasLyrics = lyricRow.trim().length > 0;
     html += `<div class="lyric-block">`;
-    if (hasChords) html += `<div class="chord-line">${escapeHtml(chordRow.trimEnd())}</div>`;
+    if (hasChords) html += `<div class="chord-line">${chordHtml}</div>`;
     if (hasLyrics) html += `<div class="lyric-line">${escapeHtml(lyricRow)}</div>`;
     html += `</div>`;
   }
@@ -746,6 +801,7 @@ function renderCurrentSong() {
 
   document.getElementById('chart-container').scrollTop = 0;
   renderSidebar();
+  renderFretboard();
 }
 
 function setEditMode(open) {
@@ -950,8 +1006,6 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowLeft') prevSong();
 });
 
-renderCurrentSong();
-
 /* ---------- Fretboard / neckboard ---------- */
 const chromatic = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
 const openIdx = [4,9,2,7,11,4]; // low E A D G B e
@@ -1003,46 +1057,40 @@ function songChords(song){
 }
 
 function chordSVG(name, shape){
-  if(!shape) return `<div class="chord-diagram"><div class="chord-name">${escapeHtml(name)}</div><div style="font-size:.7rem;color:var(--muted);">no shape</div></div>`;
-  const W=140, H=170, stringX = [20,50,80,110,120,140]; // will normalize below
-  // determine view window
+  if(!shape) return `<div class="chord-diagram"><div class="chord-name" onclick="playChord('${escapeHtml(name)}')" style="cursor:pointer">${escapeHtml(name)}</div><div style="font-size:.7rem;color:var(--muted);">no shape</div></div>`;
+  const W=140, H=170, sx=[16,42,68,94,120,146];
   const fingered = shape.filter(f=>f!==null && f!==0);
-  const start = fingered.length ? Math.max(0, Math.min(Math.min(...fingered)-1, 8)) : 0;
-  const end = start + 4; // nut + 4 frets shown
-  const sx = [16,42,68,94,120,146];
+  const startF = fingered.length ? Math.max(0, Math.min(Math.min(...fingered)-1, 8)) : 0;
+  const endF = startF + 4;
   const nutY = 30, fretH = 28;
+  const rm = name.match(/^([A-G]#?)/);
+  const chordRootIdx = rm ? chromatic.indexOf(rm[1]) : -1;
   let svg = `<svg class="fret" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
-  // strings
   for(let i=0;i<6;i++){
     svg += `<line class="string" x1="${sx[i]}" y1="${nutY}" x2="${sx[i]}" y2="${nutY+fretH*4}"/>`;
   }
-  // nut
   svg += `<line class="nut" x1="8" y1="${nutY}" x2="152" y2="${nutY}"/>`;
-  // fret lines
   for(let f=1;f<=4;f++){
     const y = nutY + fretH*f;
     svg += `<line class="fretline" x1="8" y1="${y}" x2="152" y2="${y}"/>`;
+    svg += `<text x="158" y="${nutY + fretH*f - 4}" class="frettext">${startF+f}</text>`;
   }
-  // fret labels
-  for(let f=1;f<=4;f++){
-    svg += `<text x="158" y="${nutY + fretH*f - 4}" class="frettext">${start+f}</text>`;
-  }
-  // chord root note (first letter of chord name, e.g. C, F#, Am->A)
-  const rm = name.match(/^([A-G]#?)/);
-  const chordRootIdx = rm ? chromatic.indexOf(rm[1]) : -1;
   for(let s=0;s<6;s++){
     const f = shape[s];
     const x = sx[s];
     if(f===null){ svg += `<text x="${x-4}" y="${nutY-10}" class="fret" style="fill:var(--muted);">x</text>`; continue; }
     const noteIdx = (openIdx[s] + f) % 12;
     const isRoot = chordRootIdx>=0 && noteIdx===chordRootIdx;
-    if(f===0){ svg += `<circle class="open ${isRoot?'root':''}" cx="${x}" cy="${nutY-6}" r="6"/>`; continue; }
-    if(f < start+1 || f > end) continue;
-    const y = nutY + fretH*(f - start);
-    svg += `<circle class="dot ${isRoot?'root':''}" cx="${x}" cy="${y}" r="7"/>`;
+    if(f===0){
+      svg += `<circle class="open ${isRoot?'root':''}" cx="${x}" cy="${nutY-6}" r="6" onclick="playFretNote(${s},0)" style="cursor:pointer"/>`;
+      continue;
+    }
+    if(f < startF+1 || f > endF) continue;
+    const y = nutY + fretH*(f - startF);
+    svg += `<circle class="dot ${isRoot?'root':''}" cx="${x}" cy="${y}" r="7" onclick="playFretNote(${s},${f})" style="cursor:pointer"/>`;
   }
   svg += `</svg>`;
-  return `<div class="chord-diagram"><div class="chord-name">${escapeHtml(name)}</div>${svg}</div>`;
+  return `<div class="chord-diagram"><div class="chord-name" onclick="playChord('${escapeHtml(name)}')" style="cursor:pointer">${escapeHtml(name)}</div>${svg}</div>`;
 }
 
 function renderFretboard(){
@@ -1077,7 +1125,7 @@ function renderFretboard(){
         const deg = scale.indexOf(idx);
         const y = f===0 ? nutY-6 : nutY + fretH*f;
         const cls = deg===0 ? 'dot root' : 'dot';
-        svg += `<circle class="${cls}" cx="${sx[s]}" cy="${y}" r="${deg===0?7:5}"/>`;
+        svg += `<circle class="${cls}" cx="${sx[s]}" cy="${y}" r="${deg===0?7:5}" onclick="playFretNote(${s},${f})" style="cursor:pointer"/>`;
       }
     }
     svg += `</svg>`;
@@ -1085,6 +1133,8 @@ function renderFretboard(){
     hint.textContent = 'Filled dots = notes in key. Large dot = root. Open strings shown at nut.';
   }
 }
+
+renderCurrentSong();
 
 </script>
 </body>
