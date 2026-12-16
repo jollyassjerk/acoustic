@@ -483,6 +483,8 @@
     .section-label { color: #000; text-decoration: underline; margin-top: 10px; }
     .chord-line { color: #000; font-weight: 800; }
     .lyric-line { color: #111; }
+
+  .chord-line-alt, .lyric-line-alt { white-space: pre; }
     .lyric-block { break-inside: avoid; }
   }
 </style>
@@ -660,6 +662,8 @@ function playFretNote(s, f){
 const NOTES_SHARP = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const NOTES_FLAT  = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
 
+const CHORD_RE = /^[A-G](#|b)?(maj7?|m(?:aj7?)?|sus[24]?|add\d?|[79]|11|13|dim|aug)?(\([^)]*\))?(\/[A-G](#|b)?)?$/i;
+
 function showToast(msg) {
   const toast = document.getElementById('toast');
   toast.textContent = msg;
@@ -694,42 +698,82 @@ function transposeChord(chord, semitones) {
 function renderChordPro(rawText, semitones) {
   const lines = (rawText || '').split('\n');
   let html = '';
+  // Mode detect: if any non-section, non-blank line contains '[', use inline bracket mode.
+  const useInline = lines.some(l => {
+    const t = l.trim();
+    return t && !t.match(/^\{section:/i) && l.includes('[');
+  });
+  if (useInline) {
+    for (let line of lines) {
+      const trimmed = line.trim();
+      if (!trimmed) continue;
+      const secMatch = trimmed.match(/^\{section:\s*(.+?)}\s*$/i);
+      if (secMatch) {
+        html += `<div class="section-label">${escapeHtml(secMatch[1])}</div>`;
+        continue;
+      }
+      let chordHtml = '';
+      let chordVisLen = 0;
+      let lyricRow = '';
+      let i = 0;
+      while (i < line.length) {
+        if (line[i] === '[') {
+          const closeIdx = line.indexOf(']', i);
+          if (closeIdx !== -1) {
+            const rawChord = line.slice(i + 1, closeIdx);
+            const tChord = transposeChord(rawChord, semitones);
+            const label = escapeHtml(tChord);
+            while (chordVisLen < lyricRow.length) { chordHtml += ' '; chordVisLen++; }
+            chordHtml += `<span class="chord-btn" data-chord="${label}" onclick="playChord('${label}')">${label}</span>`;
+            chordVisLen += tChord.length;
+            i = closeIdx + 1;
+            continue;
+          }
+        }
+        lyricRow += line[i];
+        while (chordVisLen < lyricRow.length) { chordHtml += ' '; chordVisLen++; }
+        i++;
+      }
+      const hasChords = chordHtml.trim().length > 0;
+      const hasLyrics = lyricRow.trim().length > 0;
+      html += `<div class="lyric-block">`;
+      if (hasChords) html += `<div class="chord-line">${chordHtml}</div>`;
+      if (hasLyrics) html += `<div class="lyric-line">${escapeHtml(lyricRow)}</div>`;
+      html += `</div>`;
+    }
+    return html;
+  }
+
+  /* ---------- Alternating line mode: chord line, lyric line, chord line, ... ---------- */
+  let expectChords = true;
   for (let line of lines) {
     const trimmed = line.trim();
-    if (!trimmed) continue;
-    const secMatch = trimmed.match(/^\{section:\s*(.+?)\}$/i);
+    if (!trimmed) {
+      html += `<div class="lyric-block"><div style="height:8px;"></div></div>`;
+      continue;
+    }
+    const secMatch = trimmed.match(/^\{section:\s*(.+?)}\s*$/i);
     if (secMatch) {
       html += `<div class="section-label">${escapeHtml(secMatch[1])}</div>`;
       continue;
     }
-    let chordHtml = '';
-    let chordVisLen = 0;
-    let lyricRow = '';
-    let i = 0;
-    while (i < line.length) {
-      if (line[i] === '[') {
-        const closeIdx = line.indexOf(']', i);
-        if (closeIdx !== -1) {
-          const rawChord = line.slice(i + 1, closeIdx);
-          const tChord = transposeChord(rawChord, semitones);
+    if (expectChords) {
+      const parts = line.split(/(\s+)/);
+      const chordHtml = parts.map(part => {
+        if (/^\s+$/.test(part)) return part;
+        if (CHORD_RE.test(part)) {
+          const tChord = transposeChord(part, semitones);
           const label = escapeHtml(tChord);
-          while (chordVisLen < lyricRow.length) { chordHtml += ' '; chordVisLen++; }
-          chordHtml += `<span class="chord-btn" data-chord="${label}" onclick="playChord('${label}')">${label}</span>`;
-          chordVisLen += tChord.length;
-          i = closeIdx + 1;
-          continue;
+          return `<span class="chord-btn" data-chord="${label}" onclick="playChord('${label}')">${label}</span>`;
         }
-      }
-      lyricRow += line[i];
-      while (chordVisLen < lyricRow.length) { chordHtml += ' '; chordVisLen++; }
-      i++;
+        return escapeHtml(part);
+      }).join('');
+      html += `<div class="lyric-block"><div class="chord-line-alt">${chordHtml}</div></div>`;
+      expectChords = false;
+    } else {
+      html += `<div class="lyric-block"><div class="lyric-line-alt">${escapeHtml(line)}</div></div>`;
+      expectChords = true;
     }
-    const hasChords = chordHtml.trim().length > 0;
-    const hasLyrics = lyricRow.trim().length > 0;
-    html += `<div class="lyric-block">`;
-    if (hasChords) html += `<div class="chord-line">${chordHtml}</div>`;
-    if (hasLyrics) html += `<div class="lyric-line">${escapeHtml(lyricRow)}</div>`;
-    html += `</div>`;
   }
   return html;
 }
