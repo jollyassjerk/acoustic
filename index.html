@@ -385,16 +385,31 @@ svg.fret { display: block; margin: 0 auto; }
   top: 64px; left: 0; right: 0; bottom: 0;
   background: var(--bg);
   padding: 1rem;
-  overflow-y: auto;
+  overflow: hidden;
   z-index: 1045;
+  display: none;
+  flex-direction: column;
 }
-#edit-panel.open { display: block; }
+#edit-panel.open { display: flex; }
+
+.field-group { display: flex; flex-direction: column; gap: 0.25rem; }
+.field-group.full-width { grid-column: 1 / -1; }
+.field-group.stretch {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.field-group.stretch textarea {
+  flex: 1;
+  min-height: 200px;
+  height: 100%;
+  resize: none;
+}
 
 .edit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 1rem; }
 @media (max-width: 576px) { .edit-grid { grid-template-columns: 1fr; } }
 
-.field-group { display: flex; flex-direction: column; gap: 0.25rem; }
-.field-group.full-width { grid-column: 1 / -1; }
 .field-group label { font-size: 0.65rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
 .field-group input, #edit-panel textarea {
   background: var(--bg);
@@ -552,6 +567,20 @@ svg.fret { display: block; margin: 0 auto; }
 <!-- Main Content -->
 <main>
   <div class="chart-container" id="chart-container">
+    <!-- Compact audio player (always visible) -->
+    <div class="audio-player-compact" id="audio-player-wrap" style="display: none; margin-bottom: 1rem; padding: 0.75rem; background: var(--panel); border: var(--line); border-radius: 12px;">
+      <audio id="chart-audio" controls preload="metadata"></audio>
+      <div class="player-controls">
+        <button class="btn btn-sm btn-primary" id="btn-play" title="Play / Pause">▶</button>
+        <button class="btn btn-sm" id="btn-in" title="Set loop in">In</button>
+        <button class="btn btn-sm" id="btn-out" title="Set loop out">Out</button>
+        <button class="btn btn-sm" id="btn-loop" title="Toggle loop">Loop: Off</button>
+        <button class="btn btn-sm" id="btn-clear" title="Clear loop">Clear</button>
+        <span id="player-time" class="player-time">–:– / –:–</span>
+      </div>
+      <div id="player-hint" style="font-size:0.65rem;color:var(--muted);"></div>
+    </div>
+
     <!-- Chart Header -->
     <div class="chart-header" id="chart-header-view">
       <h2 id="chart-title"></h2>
@@ -604,7 +633,7 @@ svg.fret { display: block; margin: 0 auto; }
     <label for="edit-notes">Stage Notes / Intro Cue</label>
     <input type="text" id="edit-notes" placeholder="e.g. Palm mute verse, big open chorus">
   </div>
-  <div class="field-group full-width">
+  <div class="field-group stretch full-width">
     <label for="edit-textarea">Lyrics &amp; Chords (ChordPro: chords in brackets like [Am]Lyrics)</label>
     <textarea id="edit-textarea"></textarea>
   </div>
@@ -631,24 +660,10 @@ svg.fret { display: block; margin: 0 auto; }
   </div>
 </div>
 
-<!-- Bottom Sheet (Controls + Player) -->
+<!-- Bottom Sheet (Controls) -->
 <div class="bottom-sheet" id="controlsSheet" role="dialog" aria-label="Playback controls">
   <div class="sheet-handle"></div>
   <div class="sheet-content">
-    <!-- Audio Player -->
-    <div class="audio-player-compact" id="audio-player-wrap" style="display: none;">
-      <audio id="chart-audio" controls preload="metadata"></audio>
-      <div class="player-controls">
-        <button class="btn btn-sm btn-primary" id="btn-play" title="Play / Pause">▶</button>
-        <button class="btn btn-sm" id="btn-in" title="Set loop in">In</button>
-        <button class="btn btn-sm" id="btn-out" title="Set loop out">Out</button>
-        <button class="btn btn-sm" id="btn-loop" title="Toggle loop">Loop: Off</button>
-        <button class="btn btn-sm" id="btn-clear" title="Clear loop">Clear</button>
-        <span id="player-time" class="player-time">–:– / –:–</span>
-      </div>
-      <div id="player-hint" style="font-size:0.65rem;color:var(--muted);"></div>
-    </div>
-
     <!-- Navigation & Key -->
     <div class="control-group">
       <label>Navigation &amp; Key</label>
@@ -1269,7 +1284,8 @@ function toggleAutoScroll() {
     if (btnSheet) btnSheet.textContent = 'Scroll: Off';
   } else {
     scrollInterval = setInterval(() => {
-      document.getElementById('chart-container').scrollBy(0, 1);
+      const main = document.querySelector('main');
+      if (main) main.scrollBy(0, 1);
     }, 120);
     if (btn) btn.textContent = 'Scroll: On';
     if (btnSheet) btnSheet.textContent = 'Scroll: On';
