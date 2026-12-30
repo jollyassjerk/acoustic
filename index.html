@@ -332,13 +332,19 @@ main {
   border-radius: 8px;
   padding: 0.5rem 1rem;
   display: inline-block;
-  min-width: 80px;
+  min-width: 120px;
+  width: 120px;
   text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex-shrink: 0;
 }
 
 /* Fixed width buttons to prevent layout shifts */
 .key-display, .navbar-nav .nav-link, #navbar-key, #desktop-key, #sheet-key {
-  min-width: 70px;
+  min-width: 120px;
+  width: 120px;
   flex-shrink: 0;
 }
 
