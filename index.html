@@ -10,38 +10,43 @@
 <title>Acoustic Bar Gig Songbook</title>
 <style>
   :root {
-    --bg: #111317;
-    --panel: #191c22;
-    --panel-hover: #222730;
-    --border: #2c323d;
-    --text: #eef1f6;
-    --muted: #9aa3b2;
-    --accent: #f59e0b;
-    --accent-dim: rgba(245, 158, 11, 0.15);
-    --chord: #38bdf8;
-    --section: #fbbf24;
-    --danger: #ef4444;
-    --success: #22c55e;
+    --ink: #151515;
+    --pink: #fb398a;
+    --acid: #dcff39;
+    --paper: #f1eee5;
+    --line: 2px solid var(--ink);
+    --bg: var(--paper);
+    --panel: var(--paper);
+    --panel-hover: rgba(21, 21, 21, 0.08);
+    --border: var(--line);
+    --text: var(--ink);
+    --muted: rgba(21, 21, 21, 0.55);
+    --accent: var(--pink);
+    --accent-dim: rgba(251, 57, 138, 0.15);
+    --chord: var(--pink);
+    --section: var(--acid);
+    --danger: var(--pink);
+    --success: var(--acid);
     --font-size: 16px;
   }
 
   body.light-mode {
-    --bg: #f8fafc;
-    --panel: #ffffff;
-    --panel-hover: #f1f5f9;
-    --border: #cbd5e1;
-    --text: #0f172a;
-    --muted: #475569;
-    --accent: #b45309;
-    --accent-dim: rgba(180, 83, 9, 0.1);
-    --chord: #0369a1;
-    --section: #b45309;
+    --bg: #f1eee5;
+    --panel: #f1eee5;
+    --panel-hover: rgba(21, 21, 21, 0.04);
+    --border: var(--line);
+    --text: #151515;
+    --muted: rgba(21, 21, 21, 0.55);
+    --accent: var(--pink);
+    --accent-dim: rgba(251, 57, 138, 0.15);
+    --chord: var(--pink);
+    --section: var(--acid);
   }
 
   * { box-sizing: border-box; }
   body {
     margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-family: Arial, Helvetica, sans-serif;
     background: var(--bg);
     color: var(--text);
     display: flex;
@@ -183,7 +188,7 @@
   #toolbar {
     background: var(--panel);
     border-bottom: 1px solid var(--border);
-    padding: 10px 16px;
+    padding: 105px 16px 10px 16px;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -247,10 +252,9 @@
   #chart-container {
     flex: 1;
     overflow-y: auto;
-    padding: 24px 32px 80px 32px;
-    max-width: 960px;
+    padding: 110px 24px 80px 24px;
     width: 100%;
-    margin: 0 auto;
+    max-width: none;
   }
   .chart-header {
     border-bottom: 2px solid var(--border);
@@ -349,11 +353,21 @@
   /* Full Metadata + Chart Edit Form */
   #edit-panel {
     display: none;
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 18px;
-    margin-top: 10px;
+    position: fixed;
+    top: 105px;
+    left: 315px;
+    right: 0;
+    bottom: 60px;
+    background: var(--bg);
+    padding: 16px 32px;
+    margin: 0;
+    flex-direction: column;
+    gap: 0;
+    z-index: 55;
+    overflow-y: auto;
+  }
+  @media (max-width: 780px) {
+    #edit-panel { left: 0; right: 0; padding: 12px 16px; }
   }
   .edit-grid {
     display: grid;
@@ -365,6 +379,15 @@
     display: flex;
     flex-direction: column;
     gap: 4px;
+  }
+  .field-group.stretch {
+    flex: 1;
+    min-height: 0;
+  }
+  .field-group.stretch textarea {
+    flex: 1;
+    min-height: 140px;
+    height: auto;
   }
   .field-group label {
     font-size: 0.78rem;
@@ -387,7 +410,6 @@
   }
   #edit-panel textarea {
     width: 100%;
-    height: 360px;
     background: var(--bg);
     color: var(--text);
     border: 1px solid var(--border);
@@ -396,9 +418,10 @@
     font-family: "Courier Prime", Consolas, monospace;
     font-size: 14px;
     line-height: 1.5;
+    resize: none;
+    overflow-y: auto;
   }
   .edit-actions {
-    margin-top: 12px;
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
@@ -429,6 +452,60 @@
     transform: translateY(0);
   }
 
+  /* Chart audio player — fixed header, always available at top of chart area */
+  #chart-player {
+    position: fixed;
+    top: 0;
+    left: 315px;
+    right: 0;
+    z-index: 50;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 8px 32px 6px 32px;
+  }
+  @media (max-width: 780px) {
+    #chart-player { left: 0; right: 0; padding: 8px 16px 6px 16px; }
+  }
+  #chart-player audio { width: 100%; display: block; margin-bottom: 4px; height: 42px; }
+  .player-bar {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: 4px;
+  }
+  .player-bar .btn { font-size: 0.72rem; padding: 4px 8px; }
+  .player-bar .btn.active { color: var(--success); border-color: var(--success); }
+  .player-time {
+    margin-left: auto;
+    font-family: monospace;
+    font-size: 0.78rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .player-hint {
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-top: 5px;
+    height: 1.2em;
+  }
+
+  /* Keep the edit-action bar (Save/Cancel/Delete) fixed at bottom while editing */
+  .edit-actions {
+    position: fixed;
+    bottom: 0;
+    left: 315px;
+    right: 0;
+    z-index: 60;
+    padding: 10px 32px 12px 32px;
+    border-top: 1px solid var(--border);
+    background: var(--panel);
+    display: none; /* shown by setEditMode */
+  }
+  @media (max-width: 780px) {
+    .edit-actions { left: 0; right: 0; padding: 10px 16px 12px 16px; }
+  }
+
   /* Print All Book Container (Hidden on screen) */
   #print-book { display: none; }
 
@@ -442,7 +519,38 @@
     }
     #sidebar.open { transform: translateX(0); }
     #menu-toggle { display: inline-block; }
-    #chart-container { padding: 16px; }
+    #chart-container { padding: 110px 16px 16px 16px; }
+  }
+
+  /* ---------- Phone-specific: feature the song, collapse admin/edit ---------- */
+  @media (max-width: 600px) {
+    body { --font-size: 17px; }
+    #chart-container { padding: 100px 12px 100px 12px; }
+    #chart-player { padding: 6px 12px 4px 12px; }
+    #chart-player audio { height: 36px; }
+    /* Collapse edit/admin tools on phones — they're for the computer, not the gig */
+    #edit-toggle-btn { display: none !important; }
+    #fretboard-wrap { display: none !important; }
+    .player-bar .btn { font-size: 0.68rem; padding: 3px 6px; }
+    /* Make the song the star: full width, readable, chord lines visible edge to edge */
+    .chart-header h2 { font-size: 1.45rem; margin: 0 0 4px 0; }
+    .chart-meta { font-size: 0.8rem; gap: 8px; }
+    .chart-notes { font-size: 0.85rem; }
+    .chart-body { font-size: 17px; line-height: 1.55; }
+    .lyric-block {
+      margin-bottom: 8px;
+      white-space: pre;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .chord-line { min-height: 1.2em; }
+    .section-label { font-size: 0.8em; margin-top: 14px; margin-bottom: 3px; }
+    /* Shrink crowded toolbar buttons */
+    #toolbar { padding-top: 95px; gap: 4px; }
+    #toolbar .tool-group { gap: 4px; }
+    #toolbar button.btn { padding: 5px 7px; font-size: 0.72rem; }
+    #toolbar button.btn span { display: none; } /* hide text labels, keep icons */
+    #chart-title { word-break: break-word; }
   }
 
   /* Print Styles: Clean White Paper, 1 Song Per Page */
@@ -491,6 +599,38 @@
   .chord-line-alt, .lyric-line-alt { white-space: pre; }
     .lyric-block { break-inside: avoid; }
   }
+/* ---------- bigsexysean.online theme flourishes ---------- */
+.btn {
+  text-transform: uppercase;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  border: var(--line);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.btn:hover { transform: scale(1.03); }
+.btn.primary { background: var(--pink); color: var(--ink); }
+.btn.primary:hover { background: var(--acid); }
+.btn.danger { border-color: var(--pink); color: var(--pink); }
+.btn.danger:hover { background: var(--pink); color: var(--paper); }
+.btn.github { border: var(--line); color: var(--ink); box-shadow: 3px 3px 0 var(--ink); }
+.btn.github:hover { border-color: var(--acid); color: var(--acid); }
+.pill { border: var(--line); }
+.chord-btn {
+  color: var(--pink);
+  text-decoration: underline;
+  text-decoration-color: rgba(251, 57, 138, 0.35);
+  text-underline-offset: 3px;
+}
+.chord-btn:hover { color: var(--acid); text-decoration-color: var(--acid); }
+.section-label { color: var(--acid); font-weight: 950; letter-spacing: 0.1em; text-transform: uppercase; }
+.chart-meta span strong { color: var(--ink); }
+#toast { background: var(--pink); color: var(--ink); }
+.field-group input, #edit-panel textarea { border: var(--line); }
+.fret .nut { stroke: var(--ink); }
+#fretboard-wrap { border: var(--line); }
+.sidebar-header { border-bottom: var(--line); }
+.edit-actions { border-top: var(--line); }
+.search-box { border-bottom: var(--line); }
 </style>
 </head>
 <body>
@@ -532,14 +672,24 @@
   </div>
 
   <div id="chart-container">
+    <div id="chart-player" class="chart-player">
+        <audio id="chart-audio" controls preload="metadata"></audio>
+        <div class="player-bar">
+          <button class="btn" id="btn-play" title="Play / Pause">▶</button>
+          <button class="btn" id="btn-in" title="Set loop-in point (I key)">In</button>
+          <button class="btn" id="btn-out" title="Set loop-out point (O key)">Out</button>
+          <button class="btn" id="btn-loop" title="Toggle looping between In and Out">Loop: Off</button>
+          <button class="btn" id="btn-clear" title="Clear loop points">Clear</button>
+          <span id="player-time" class="player-time">–:– / –:–</span>
+        </div>
+        <div id="player-hint" class="player-hint"></div>
+      </div>
     <div class="chart-header" id="chart-header-view">
       <h2 id="chart-title"></h2>
       <div class="chart-meta">
         <span>Artist: <strong id="chart-artist"></strong></span>
         <span>Tuning: <strong>Standard (E A D G B E)</strong></span>
         <span class="chart-links">
-        <a id="link-yt" href="#" target="_blank" rel="noopener">&#9654; YouTube Music</a>
-        <span class="sep">|</span>
         <a id="link-lyrics" href="#" target="_blank" rel="noopener">&#x1F4DD; Lyrics</a>
       </span>
       </div>
@@ -576,10 +726,10 @@
         </div>
       </div>
       <div class="field-group" style="margin-bottom:12px;">
-        <label for="edit-notes">Stage Notes / Capo / Intro Cue</label>
+        <label for="edit-notes">Stage Notes / Intro Cue</label>
         <input type="text" id="edit-notes" placeholder="e.g. Palm mute verse, big open chorus">
       </div>
-      <div class="field-group">
+      <div class="field-group stretch">
         <label for="edit-textarea">Lyrics & Chords (ChordPro format: put chords in brackets like [Am]Lyrics)</label>
         <textarea id="edit-textarea"></textarea>
       </div>
@@ -600,9 +750,12 @@
 <script src="songs.js"></script>
 <script>
 // songbook build: 20261216-alt-chords-fixed
+// songs.js (DEFAULT_SONGS) is the source of truth on load.
+// localStorage is only a write-back convenience mirror on save — it never overwrites the file on load.
 let songs = JSON.parse(JSON.stringify(DEFAULT_SONGS));
 let currentIndex = 0;
 let transposeMap = {}; // songId -> semitones
+let loop = { in: null, out: null, enabled: false };
 let fontSize = 16;
 let scrollInterval = null;
 
@@ -700,7 +853,42 @@ function showToast(msg) {
 }
 
 function persistSongs() {
-  // no-op: songs.js is the source of truth
+  const text = 'const DEFAULT_SONGS = ' + JSON.stringify(songs, null, 2) + ';\n';
+  const blob = new Blob([text], { type: 'text/javascript' });
+
+  function downloadFallback() {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'songs.js';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast('songs.js downloaded — replace the repo file to keep edits.');
+  }
+
+  // Native "Save As" picker so you choose the folder/filename (Chrome/Edge).
+  if (window.showSaveFilePicker) {
+    window.showSaveFilePicker({
+      suggestedName: 'songs.js',
+      types: [{
+        description: 'JavaScript file',
+        accept: { 'application/javascript': ['.js'] },
+      }],
+    }).then(handle => handle.createWritable())
+      .then(writable => writable.write(blob).then(() => writable.close()))
+      .then(() => showToast('songs.js saved to the location you picked.'))
+      .catch(err => {
+        if (err.name === 'AbortError') showToast('Save cancelled.');
+        else downloadFallback();
+      });
+  } else {
+    downloadFallback();
+  }
+
+  // Mirror to localStorage so edits survive a refresh before the file is replaced.
+  try { localStorage.setItem('acoustic-songs', JSON.stringify(songs)); } catch (e) {}
 }
 
 function transposeChord(chord, semitones) {
@@ -840,16 +1028,17 @@ function renderSidebar() {
     const activeKey = transposeChord(song.key || 'G', semi);
     const div = document.createElement('div');
     div.className = 'song-item' + (idx === currentIndex ? ' active' : '');
+    div.onclick = () => selectSong(idx);
     div.innerHTML = `
       <span class="song-num">${idx + 1}.</span>
-      <div class="song-info" onclick="selectSong(${idx})">
+      <div class="song-info">
         <div class="song-title">${escapeHtml(song.title)}</div>
         <div class="song-artist">${escapeHtml(song.artist)}</div>
       </div>
       <span class="song-key-badge">${escapeHtml(activeKey)}</span>
       <div class="reorder-btns">
-        <button title="Move up" onclick="moveSong(${idx}, -1)">▲</button>
-        <button title="Move down" onclick="moveSong(${idx}, 1)">▼</button>
+        <button title="Move up" onclick="event.stopPropagation(); moveSong(${idx}, -1)">▲</button>
+        <button title="Move down" onclick="event.stopPropagation(); moveSong(${idx}, 1)">▼</button>
       </div>
     `;
     listEl.appendChild(div);
@@ -874,11 +1063,43 @@ function renderCurrentSong() {
   document.getElementById('chart-artist').textContent = song.artist;
   document.getElementById('chart-notes').textContent = song.notes || '';
   const l = song.links || {};
-  document.getElementById('link-yt').href = l.youtubeMusic || '#';
   document.getElementById('link-lyrics').href = l.lyrics || '#';
-  document.getElementById('link-yt').style.display = l.youtubeMusic ? 'inline-block' : 'none';
   document.getElementById('link-lyrics').style.display = l.lyrics ? 'inline-block' : 'none';
-  document.querySelector('.chart-links').style.display = (l.youtubeMusic || l.lyrics) ? 'inline-flex' : 'none';  document.getElementById('display-key').textContent = activeKey + (semi ? ` (${semi > 0 ? '+' + semi : semi})` : '');
+  document.querySelector('.chart-links').style.display = l.lyrics ? 'inline-flex' : 'none';
+
+  const audio = document.getElementById('chart-audio');
+  const player = document.getElementById('chart-player');
+  const hint = document.getElementById('player-hint');
+  const btnPlay = document.getElementById('btn-play');
+  const btnIn = document.getElementById('btn-in');
+  const btnOut = document.getElementById('btn-out');
+  const btnLoop = document.getElementById('btn-loop');
+  const btnClear = document.getElementById('btn-clear');
+
+  audio.pause();
+  loop.in = null; loop.out = null; loop.enabled = false;
+  updateLoopButtons();
+
+  if (song.audioSrc) {
+    audio.src = song.audioSrc;
+    player.style.display = 'block';
+    btnPlay.disabled = false; btnIn.disabled = false; btnOut.disabled = false;
+    btnLoop.disabled = false; btnClear.disabled = false;
+    hint.textContent = '';
+    if (song.loop) {
+      loop.in = song.loop.in ?? null;
+      loop.out = song.loop.out ?? null;
+      loop.enabled = !!song.loop.enabled;
+      updateLoopButtons();
+    }
+  } else {
+    audio.src = '';
+    player.style.display = 'block';
+    btnPlay.disabled = true; btnIn.disabled = true; btnOut.disabled = true;
+    btnLoop.disabled = true; btnClear.disabled = true;
+    hint.textContent = 'No audio set for this song — add an audioSrc URL to the song in songs.js.';
+  }
+  document.getElementById('display-key').textContent = activeKey + (semi ? ` (${semi > 0 ? '+' + semi : semi})` : '');
   document.getElementById('chart-body').innerHTML = renderChordPro(song.chordpro, semi);
 
   // Populate edit inputs
@@ -894,19 +1115,85 @@ function renderCurrentSong() {
   renderFretboard();
 }
 
+const playerTime = document.getElementById('player-time');
+function fmtTime(t) {
+  if (t === null || t !== t || !isFinite(t) || t < 0) return '–:–';
+  const m = Math.floor(t / 60);
+  const s = Math.floor(t % 60);
+  return m + ':' + String(s).padStart(2, '0');
+}
+function updatePlayerTime() {
+  const audio = document.getElementById('chart-audio');
+  playerTime.textContent = fmtTime(audio.currentTime) + ' / ' + fmtTime(audio.duration);
+}
+function updateLoopButtons() {
+  document.getElementById('btn-in').textContent = 'In' + (loop.in !== null ? ' ' + fmtTime(loop.in) : '');
+  document.getElementById('btn-out').textContent = 'Out' + (loop.out !== null ? ' ' + fmtTime(loop.out) : '');
+  document.getElementById('btn-loop').textContent = 'Loop: ' + (loop.enabled ? 'On' : 'Off');
+  document.getElementById('btn-loop').classList.toggle('active', loop.enabled);
+}
+function setLoopPoint(which) {
+  const audio = document.getElementById('chart-audio');
+  if (audio.src === '') return;
+  loop[which] = audio.currentTime;
+  if (which === 'in' && loop.out !== null && loop.in > loop.out) loop.out = null;
+  const song = songs[currentIndex];
+  if (song) song.loop = { in: loop.in, out: loop.out, enabled: loop.enabled };
+  updateLoopButtons();
+  showToast('Loop ' + which + ' set at ' + fmtTime(loop[which]));
+}
+document.getElementById('btn-play').addEventListener('click', () => {
+  const audio = document.getElementById('chart-audio');
+  if (audio.paused) audio.play(); else audio.pause();
+});
+document.getElementById('btn-in').addEventListener('click', () => setLoopPoint('in'));
+document.getElementById('btn-out').addEventListener('click', () => setLoopPoint('out'));
+document.getElementById('btn-loop').addEventListener('click', () => {
+  loop.enabled = !loop.enabled;
+  const song = songs[currentIndex];
+  if (song) song.loop = { in: loop.in, out: loop.out, enabled: loop.enabled };
+  updateLoopButtons();
+});
+document.getElementById('btn-clear').addEventListener('click', () => {
+  loop.in = null; loop.out = null; loop.enabled = false;
+  const song = songs[currentIndex];
+  if (song) song.loop = null;
+  updateLoopButtons();
+});
+document.getElementById('chart-audio').addEventListener('timeupdate', () => {
+  const audio = document.getElementById('chart-audio');
+  updatePlayerTime();
+  if (loop.enabled && loop.out !== null && audio.currentTime >= loop.out) {
+    audio.currentTime = loop.in !== null ? loop.in : 0;
+  }
+});
+
 function setEditMode(open) {
   const panel = document.getElementById('edit-panel');
   const body = document.getElementById('chart-body');
   const header = document.getElementById('chart-header-view');
   const btn = document.getElementById('edit-toggle-btn');
-  panel.style.display = open ? 'block' : 'none';
+  const editActions = document.querySelector('.edit-actions');
+  panel.style.display = open ? 'flex' : 'none';
   body.style.display = open ? 'none' : 'block';
-  header.style.display = open ? 'none' : 'block';
+  editActions.style.display = open ? 'flex' : 'none';
+  // Keep the audio player (fixed header) visible even while editing — only hide
+  // the title/meta/notes portion of the header.
+  if (open) {
+    header.style.display = 'block';
+    document.getElementById('chart-title').style.display = 'none';
+    document.querySelector('.chart-meta').style.display = 'none';
+    document.getElementById('chart-notes').style.display = 'none';
+  } else {
+    document.getElementById('chart-title').style.display = 'block';
+    document.querySelector('.chart-meta').style.display = 'block';
+    document.getElementById('chart-notes').style.display = 'block';
+  }
   btn.textContent = open ? 'Close Editor' : 'Edit Song';
 }
 
 function toggleEdit() {
-  const isOpen = document.getElementById('edit-panel').style.display === 'block';
+  const isOpen = document.getElementById('edit-panel').style.display === 'flex';
   setEditMode(!isOpen);
 }
 
@@ -918,10 +1205,11 @@ function saveEdit() {
   song.tempo = document.getElementById('edit-tempo').value.trim();
   song.notes = document.getElementById('edit-notes').value.trim();
   song.chordpro = document.getElementById('edit-textarea').value;
+  song.loop = { in: loop.in, out: loop.out, enabled: loop.enabled };
   persistSongs();
   setEditMode(false);
   renderCurrentSong();
-  showToast('Saved! Refresh reloads the GitHub file.');
+  showToast('Saved! songs.js downloaded — replace the repo file to keep edits.');
 }
 
 function addNewSong() {
@@ -1022,7 +1310,7 @@ function toggleAutoScroll() {
     btn.textContent = 'Scroll: On';
     scrollInterval = setInterval(() => {
       document.getElementById('chart-container').scrollBy(0, 1);
-    }, 55);
+    }, 120);
   }
 }
 
@@ -1056,10 +1344,32 @@ function printBook() {
 }
 
 document.getElementById('search-input').addEventListener('input', renderSidebar);
+
+// Tab inserts a literal tab character in the song editor instead of moving focus.
+// Shift+Tab still leaves the field; newlines are entered literally as usual.
+document.getElementById('edit-textarea').addEventListener('keydown', (e) => {
+  if (e.key === 'Tab' && !e.shiftKey) {
+    e.preventDefault();
+    const ta = e.target;
+    const start = ta.selectionStart;
+    const end = ta.selectionEnd;
+    ta.value = ta.value.slice(0, start) + '\t' + ta.value.slice(end);
+    ta.selectionStart = start + 1;
+    ta.selectionEnd = start + 1;
+  }
+});
+
 document.addEventListener('keydown', (e) => {
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
   if (e.key === 'ArrowRight') nextSong();
   if (e.key === 'ArrowLeft') prevSong();
+  const audio = document.getElementById('chart-audio');
+  if (e.key === ' ' && audio.src) {
+    e.preventDefault();
+    if (audio.paused) audio.play(); else audio.pause();
+  }
+  if (audio.src && (e.key === 'i' || e.key === 'I')) setLoopPoint('in');
+  if (audio.src && (e.key === 'o' || e.key === 'O')) setLoopPoint('out');
 });
 
 /* ---------- Fretboard / neckboard ---------- */
@@ -1083,7 +1393,11 @@ function toggleFretboard(){
   w.style.display = (w.style.display === 'none') ? 'block' : 'none';
   if (w.style.display === 'block') renderFretboard();
 }
-function setFbMode(m){ fbMode = m; document.querySelectorAll('.fb-tab').forEach(b=>b.classList.toggle('active', b.textContent.toLowerCase().startsWith(m))); renderFretboard(); }
+function setFbMode(m){
+  fbMode = m;
+  document.querySelectorAll('.fb-tab').forEach(b=>b.classList.toggle('active', m === 'chords' ? b.textContent.toLowerCase().includes('chord') : b.textContent.toLowerCase().includes('scale')));
+  renderFretboard();
+}
 
 function noteIdx(name){
   const m = name.match(/^([A-G])(#?)/);
@@ -1093,10 +1407,15 @@ function noteIdx(name){
   return (base + (m[2]?'#':'' ? 1 : 0)) % 12; // handled by index already; '#' variants are separate entries
 }
 function parseKey(key){
-  const m = String(key||'').match(/^([A-G]#?)(m)?/);
+  const m = String(key||'').trim().match(/^([A-G](?:#|b)?)(m)?/);
   if(!m) return {root:0, minor:false};
-  const root = chromatic.indexOf(m[1]);
-  return {root: root>=0?root:0, minor: !!m[2]};
+  const noteName = m[1];
+  const rootMap = {
+    'C':0, 'C#':1, 'Db':1, 'D':2, 'D#':3, 'Eb':3, 'E':4, 'F':5,
+    'F#':6, 'Gb':6, 'G':7, 'G#':8, 'Ab':8, 'A':9, 'A#':10, 'Bb':10, 'B':11
+  };
+  const root = rootMap[noteName];
+  return {root: root !== undefined ? root : 0, minor: !!m[2]};
 }
 function shapeFor(chord){
   if (shapeDB[chord]) return shapeDB[chord];
@@ -1106,10 +1425,26 @@ function shapeFor(chord){
 function songChords(song){
   const found = new Set();
   const cp = song.chordpro||'';
-  const re = /\[([^\]]+)\]/g;
-  let match;
-  while((match = re.exec(cp))){
-    found.add(match[1].replace(/\//g,' ').trim());
+  for (let line of cp.split('\n')) {
+    const t = line.trim();
+    if (!t || /^\{section:/i.test(t)) continue;
+    // Bracketed chords: [G], [C] — skip section-marker brackets like [Verse 2].
+    const re = /\[([^\]]+)\]/g;
+    let match;
+    while((match = re.exec(line))){
+      const name = match[1].trim();
+      if (CHORD_RE.test(name)) found.add(name.replace(/\//g,' ').trim());
+    }
+    // Bare chord line (all tokens are chords or whitespace), e.g. "Em  C  D  G".
+    if (!line.includes('[')) {
+      const tokens = line.trimStart().split(/(\s+)/);
+      if (tokens.length > 0 && tokens.every(tok => /^\s+$/.test(tok) || CHORD_RE.test(tok))) {
+        for (const tok of tokens) {
+          if (/^\s+$/.test(tok)) continue;
+          found.add(tok.replace(/\//g,' ').trim());
+        }
+      }
+    }
   }
   return [...found];
 }
