@@ -277,16 +277,16 @@ main {
 }
 .search-box input:focus { outline: none; border-color: var(--accent); }
 
-/* ===== Bottom sheet for controls (mobile) ===== */
+/* ===== Bottom sheet for controls (mobile) - SLIDE FROM TOP ===== */
 .bottom-sheet {
   position: fixed;
-  bottom: 0; left: 0; right: 0;
+  top: 64px; left: 0; right: 0;
   background: var(--panel);
-  border-top: var(--line);
-  border-radius: 16px 16px 0 0;
-  box-shadow: 0 -4px 24px rgba(0,0,0,0.15);
+  border-bottom: var(--line);
+  border-radius: 0 0 16px 16px;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.15);
   z-index: 1040;
-  transform: translateY(100%);
+  transform: translateY(-100%);
   transition: transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
   max-height: 70vh;
   overflow-y: auto;
@@ -336,9 +336,9 @@ main {
 /* ===== Toast ===== */
 #toast {
   position: fixed;
-  bottom: 100px;
+  top: 120px;
   left: 50%;
-  transform: translateX(-50%) translateY(100px);
+  transform: translateX(-50%) translateY(-100px);
   background: var(--success);
   color: #052e16;
   font-weight: 700;
@@ -490,7 +490,7 @@ svg.fret { display: block; margin: 0 auto; }
     </button>
     
     <!-- Controls toggle (mobile) -->
-    <button class="btn btn-sm btn-outline-accent d-md-none" type="button" id="controls-toggle" aria-expanded="false" aria-controls="controlsSheet">
+    <button class="btn btn-sm btn-outline-accent d-md-none" type="button" id="controls-toggle" aria-expanded="false" aria-controls="controlsSheet" onclick="toggleControlsSheet()">
       ⋯ Controls
     </button>
   </div>
@@ -1261,37 +1261,47 @@ function songChords(song){
 
 function chordSVG(name, shape){
   if(!shape) return `<div class="chord-diagram"><div class="chord-name" onclick="playChord('${escapeHtml(name)}')" style="cursor:pointer">${escapeHtml(name)}</div><div style="font-size:.7rem;color:var(--muted);">no shape</div></div>`;
-  const W=190, H=170, sx=[22,48,74,100,126,152];
+  // 2:3 ratio - taller than wide (e.g., 180x270)
+  const W=180, H=270, sx=[20,46,72,98,124,150];
   const stringNames=['E','A','D','G','B','e'];
   const fingered = shape.filter(f=>f!==null && f!==0);
   const startF = fingered.length ? Math.max(0, Math.min(Math.min(...fingered)-1, 8)) : 0;
   const endF = startF + 4;
-  const nutY = 30, fretH = 28;
+  const nutY = 30, fretH = 40;  // taller fret spacing
   const rm = name.match(/^([A-G]#?)/);
   const chordRootIdx = rm ? chromatic.indexOf(rm[1]) : -1;
   let svg = `<svg class="fret" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  // Strings - 6 vertical lines
   for(let i=0;i<6;i++) svg += `<line class="string" x1="${sx[i]}" y1="${nutY}" x2="${sx[i]}" y2="${nutY+fretH*4}"/>`;
-  svg += `<line class="nut" x1="10" y1="${nutY}" x2="174" y2="${nutY}"/>`;
+  // Nut (thick line at top)
+  svg += `<line class="nut" x1="10" y1="${nutY}" x2="164" y2="${nutY}"/>`;
+  // Frets (4 horizontal lines)
   for(let f=1;f<=4;f++){
     const y = nutY + fretH*f;
-    svg += `<line class="fretline" x1="10" y1="${y}" x2="174" y2="${y}"/>`;
-    svg += `<text x="178" y="${nutY + fretH*f - 4}" class="frettext">${startF+f}</text>`;
+    svg += `<line class="fretline" x1="10" y1="${y}" x2="164" y2="${y}"/>`;
+    svg += `<text x="170" y="${nutY + fretH*f - 4}" class="frettext">${startF+f}</text>`;
   }
+  // String labels at bottom
   for(let i=0;i<6;i++) svg += `<text class="fret-label" x="${sx[i]}" y="${nutY+fretH*4+18}">${escapeHtml(stringNames[i])}</text>`;
+  // Dots for fingers
   for(let s=0;s<6;s++){
     const f = shape[s];
     const x = sx[s];
     const noteIdx = (openIdx[s] + (f||0)) % 12;
     const noteName = chromatic[noteIdx];
     const isRoot = chordRootIdx>=0 && noteIdx===chordRootIdx;
-    if(f===null){ svg += `<text x="${x-4}" y="${nutY-10}" class="fret" style="fill:var(--muted);">x</text>`; continue; }
+    if(f===null){ 
+      svg += `<text x="${x-4}" y="${nutY-10}" class="fret" style="fill:var(--muted); font-weight:600;">×</text>`; 
+      continue; 
+    }
     if(f===0){
-      svg += `<circle class="open ${isRoot?'root':''}" cx="${x}" cy="${nutY-6}" r="6" onclick="playFretNote(${s},0)" style="cursor:pointer" title="${escapeHtml(noteName)} (open)"/>`;
+      // Open string - circle at nut
+      svg += `<circle class="open ${isRoot?'root':''}" cx="${x}" cy="${nutY-6}" r="7" onclick="playFretNote(${s},0)" style="cursor:pointer" title="${escapeHtml(noteName)} (open)"/>`;
       continue;
     }
     if(f < startF+1 || f > endF) continue;
     const y = nutY + fretH*(f - startF) - fretH*0.35;
-    svg += `<circle class="dot ${isRoot?'root':''}" cx="${x}" cy="${y}" r="7" onclick="playFretNote(${s},${f})" style="cursor:pointer" title="${escapeHtml(noteName)}"/>`;
+    svg += `<circle class="dot ${isRoot?'root':''}" cx="${x}" cy="${y}" r="8" onclick="playFretNote(${s},${f})" style="cursor:pointer" title="${escapeHtml(noteName)}"/>`;
   }
   svg += `</svg>`;
   return `<div class="chord-diagram"><div class="chord-name" onclick="playChord('${escapeHtml(name)}')" style="cursor:pointer">${escapeHtml(name)}</div>${svg}</div>`;
