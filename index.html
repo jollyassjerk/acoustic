@@ -58,7 +58,8 @@ body {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   background: var(--bg);
   color: var(--text);
-  min-height: 100vh;
+  height: 100vh;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
 }
@@ -546,7 +547,6 @@ svg.fret { display: block; margin: 0 auto; }
     <button class="btn btn-sm" onclick="changeFont(-1)" title="Smaller font">A−</button>
     <button class="btn btn-sm" onclick="changeFont(1)" title="Larger font">A+</button>
     <button class="btn btn-sm" id="scroll-btn" onclick="toggleAutoScroll()" title="Auto-scroll">Scroll: Off</button>
-    <button class="btn btn-sm" onclick="toggleTheme()" title="Toggle theme">🎨 Theme</button>
     <button class="btn btn-sm btn-primary" onclick="printBook()" title="Print book">🖨 Print</button>
     <button class="btn btn-sm" onclick="toggleEdit()" title="Edit song">✎ Edit</button>
   </div>
@@ -695,7 +695,6 @@ svg.fret { display: block; margin: 0 auto; }
         <button class="btn btn-sm btn-outline-accent" onclick="changeFont(-1)">A−</button>
         <button class="btn btn-sm btn-outline-accent" onclick="changeFont(1)">A+</button>
         <button class="btn btn-sm btn-outline-accent" id="scroll-btn-sheet" onclick="toggleAutoScroll()">Scroll: Off</button>
-        <button class="btn btn-sm btn-outline-accent" onclick="toggleTheme()">Theme</button>
         <button class="btn btn-sm btn-outline-accent" onclick="printBook()">Print</button>
       </div>
     </div>
@@ -1290,11 +1289,6 @@ function toggleAutoScroll() {
     if (btn) btn.textContent = 'Scroll: On';
     if (btnSheet) btnSheet.textContent = 'Scroll: On';
   }
-}
-
-// ===== Theme =====
-function toggleTheme() {
-  document.body.classList.toggle('light-mode');
 }
 
 // ===== Fretboard =====
