@@ -33,7 +33,7 @@
   --section: var(--acid);
   --danger: var(--pink);
   --success: var(--acid);
-  --font-size: 14px;
+  --font-size: 12px;
 }
 
 body.light-mode {
@@ -185,11 +185,11 @@ main {
   color: var(--chord);
   font-weight: 700;
   min-height: 1.2em;
-  word-break: break-all;
-  overflow-wrap: anywhere;
+  white-space: pre;
+  overflow-x: visible;
 }
 
-.lyric-line { color: var(--text); word-break: break-word; }
+.lyric-line { color: var(--text); white-space: pre-wrap; word-break: break-word; }
 
 /* Clickable chord buttons */
 .chord-btn {
@@ -422,7 +422,7 @@ svg.fret { display: block; margin: 0 auto; }
   .chart-container { max-width: 800px; margin: 0 auto; padding: 1.5rem; }
   .chart-header h2 { font-size: 1.4rem; }
   .chart-meta { font-size: 0.85rem; }
-  .chart-body { --font-size: 15px; }
+  .chart-body { --font-size: 13px; }
   .bottom-sheet { display: none !important; }
   
   /* Show toolbar on desktop */
@@ -1178,7 +1178,7 @@ function resetTranspose() {
 
 // ===== Font =====
 function changeFont(delta) {
-  fontSize = Math.max(10, Math.min(24, fontSize + delta));
+  fontSize = Math.max(9, Math.min(24, fontSize + delta));
   document.documentElement.style.setProperty('--font-size', fontSize + 'px');
 }
 
