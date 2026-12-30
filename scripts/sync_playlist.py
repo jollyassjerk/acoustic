@@ -80,10 +80,19 @@ def format_song(song):
     return "\n".join(lines)
 
 
-def write_songs(path, new_songs, head, tail):
-    added = new_songs  # only the brand-new entries
-    body = ",\n".join(format_song(s) for s in added)
-    new_text = head.rstrip() + ",\n" + body + "\n];" + tail
+def write_songs(path, new_songs, head, tail, songs_list=None):
+    # If songs_list is provided (existing entries may have been updated),
+    # re-serialize the full list. Otherwise just append new songs.
+    if songs_list is not None:
+        body = ",\n".join(format_song(s) for s in songs_list)
+        new_text = "const DEFAULT_SONGS = [\n" + body + "\n];\n"
+        # Preserve head/tail comments and whitespace if present
+        if head.strip().endswith("const DEFAULT_SONGS = ["):
+            new_text = head.rstrip() + ",\n" + body + "\n];" + tail
+    else:
+        added = new_songs  # only the brand-new entries
+        body = ",\n".join(format_song(s) for s in added)
+        new_text = head.rstrip() + ",\n" + body + "\n];" + tail
     with open(path, "w", encoding="utf-8") as f:
         f.write(new_text)
     return new_text
@@ -273,7 +282,12 @@ def main():
     ap.add_argument("playlist", nargs="?", default=DEFAULT_PLAYLIST)
     ap.add_argument("--with-audio", action="store_true",
                     help="also download bestaudio via yt-dlp+ffmpeg for new songs")
+    ap.add_argument("--update-audio", action="store_true",
+                    help="update audioSrc for existing matched songs (requires --with-audio)")
     args = ap.parse_args()
+
+    if args.update_audio and not args.with_audio:
+        raise SystemExit("--update-audio requires --with-audio")
 
     songs, head, tail = read_songs(SONGS_JS)
 
@@ -292,6 +306,7 @@ def main():
 
     new_songs = []
     matched = 0
+    updated_audio = 0
     for it in items:
         artist, title = split_artist_title(it["title"])
         # Prefer yt-dlp's own artist field when it actually resolved one
@@ -303,6 +318,14 @@ def main():
         hit = next((s for s in songs if matches(it["title"], artist, title, s)), None)
         if hit:
             matched += 1
+            # Update audioSrc for existing song if requested and missing
+            if args.update_audio and not hit.get("audioSrc"):
+                audio = fetch_audio(it["url"], REPO_ROOT)
+                if audio:
+                    hit["audioSrc"] = audio
+                    hit["notes"] = (hit.get("notes", "") + f"\nAudio: {audio}").strip()
+                    updated_audio += 1
+                    print(f"  update : {it['title']}  audioSrc set to {audio}")
             print(f"  skip   : {it['title']}  (already \"{hit['title']}\" by {hit['artist']})")
             continue
 
@@ -337,21 +360,37 @@ def main():
         new_songs.append(song)
         print(f"  add    : {it['title']}  (artist: {artist or 'unknown'}) chords={'yes' if chords else 'no'}")
 
-    print(f"already present: {matched}, new: {len(new_songs)}")
-    if not new_songs:
+    print(f"already present: {matched}, new: {len(new_songs)}, audio updated: {updated_audio}")
+    if not new_songs and updated_audio == 0:
         print("nothing to add — songs.js untouched")
         return
 
-    write_songs(SONGS_JS, new_songs, head, tail)
+    if updated_audio > 0:
+        # Re-serialize full list (including audio-updated existing songs + new songs)
+        all_songs = songs + new_songs
+        write_songs(SONGS_JS, new_songs, head, tail, songs_list=all_songs)
+    else:
+        write_songs(SONGS_JS, new_songs, head, tail)
 
     # 3) verify: re-parse and prove every pre-existing entry survived unchanged
+    # (except audioSrc updates we intentionally made)
     songs2, _, _ = read_songs(SONGS_JS)
     old_by_id = {s.get("id"): s for s in songs}
     by_id2 = {s.get("id"): s for s in songs2}
-    changed = [sid for sid, old in old_by_id.items() if by_id2.get(sid) != old]
+    changed = []
+    for sid, old in old_by_id.items():
+        new = by_id2.get(sid)
+        if not new:
+            changed.append(sid)
+            continue
+        # Compare everything except audioSrc (which we may have updated)
+        old_copy = {k: v for k, v in old.items() if k != "audioSrc"}
+        new_copy = {k: v for k, v in new.items() if k != "audioSrc"}
+        if old_copy != new_copy:
+            changed.append(sid)
     if changed:
         raise SystemExit(f"existing entries changed: {changed}")
-    print(f"songs.js now has {len(songs2)} songs (was {len(songs)}); all pre-existing entries verified unchanged")
+    print(f"songs.js now has {len(songs2)} songs (was {len(songs)}); pre-existing entries verified (audioSrc updates allowed)")
 
 
 if __name__ == "__main__":
