@@ -611,6 +611,19 @@ svg.fret { display: block; margin: 0 auto; }
 
 <!-- Edit Panel (full-screen overlay on mobile) -->
 <div id="edit-panel" class="edit-panel">
+  <!-- Audio player (always visible in edit mode) -->
+  <div class="audio-player-compact" id="audio-player-wrap-edit" style="margin-bottom: 1rem; padding: 0.75rem; background: var(--panel); border: var(--line); border-radius: 12px; display: none;">
+    <audio id="chart-audio-edit" controls preload="metadata"></audio>
+    <div class="player-controls">
+      <button class="btn btn-sm btn-primary" id="btn-play-edit" title="Play / Pause">▶</button>
+      <button class="btn btn-sm" id="btn-in-edit" title="Set loop in">In</button>
+      <button class="btn btn-sm" id="btn-out-edit" title="Set loop out">Out</button>
+      <button class="btn btn-sm" id="btn-loop-edit" title="Toggle loop">Loop: Off</button>
+      <button class="btn btn-sm" id="btn-clear-edit" title="Clear loop">Clear</button>
+      <span id="player-time-edit" class="player-time">–:– / –:–</span>
+    </div>
+  </div>
+
   <div class="edit-grid">
     <div class="field-group">
       <label for="edit-title">Song Title</label>
@@ -1157,20 +1170,64 @@ function setEditMode(open) {
   const body = document.getElementById('chart-body');
   const header = document.getElementById('chart-header-view');
   const btn = document.getElementById('edit-toggle-btn');
+  const editPlayerWrap = document.getElementById('audio-player-wrap-edit');
+  const editAudio = document.getElementById('chart-audio-edit');
+  const editPlay = document.getElementById('btn-play-edit');
+  const editIn = document.getElementById('btn-in-edit');
+  const editOut = document.getElementById('btn-out-edit');
+  const editLoop = document.getElementById('btn-loop-edit');
+  const editClear = document.getElementById('btn-clear-edit');
+  const editTime = document.getElementById('player-time-edit');
+  const song = songs[currentIndex];
+
   panel.classList.toggle('open', open);
   body.style.display = open ? 'none' : 'block';
+
   if (open) {
     header.style.display = 'block';
     document.getElementById('chart-title').style.display = 'none';
     document.querySelector('.chart-meta').style.display = 'none';
     document.getElementById('chart-notes').style.display = 'none';
+    // Sync edit player with regular audio
+    if (editAudio && song && song.audioSrc) {
+      editAudio.src = song.audioSrc;
+      editPlayerWrap.style.display = 'block';
+      editPlay.disabled = false; editIn.disabled = false; editOut.disabled = false; editLoop.disabled = false; editClear.disabled = false;
+      editAudio.currentTime = document.getElementById('chart-audio').currentTime;
+      editAudio.addEventListener('timeupdate', () => {
+        editTime.textContent = fmtTime(editAudio.currentTime) + ' / ' + fmtTime(editAudio.duration);
+        if (loop.enabled && loop.out !== null && editAudio.currentTime >= loop.out) {
+          editAudio.currentTime = loop.in !== null ? loop.in : 0;
+        }
+      });
+      editPlay.onclick = () => { if (editAudio.paused) editAudio.play(); else editAudio.pause(); };
+      editIn.onclick = () => setLoopPointEdit('in');
+      editOut.onclick = () => setLoopPointEdit('out');
+      editLoop.onclick = toggleLoop;
+      editClear.onclick = clearLoop;
+    } else if (editPlayerWrap) {
+      editPlayerWrap.style.display = 'none';
+    }
   } else {
     document.getElementById('chart-title').style.display = 'block';
     document.querySelector('.chart-meta').style.display = 'block';
     document.getElementById('chart-notes').style.display = 'block';
+    if (editAudio) { editAudio.pause(); editAudio.src = ''; }
+    if (editPlayerWrap) editPlayerWrap.style.display = 'none';
   }
   if (btn) btn.textContent = open ? 'Close Editor' : 'Edit Song';
   if (open) closeControlsSheet();
+}
+
+function setLoopPointEdit(which) {
+  const audio = document.getElementById('chart-audio-edit');
+  if (!audio || audio.src === '') return;
+  loop[which] = audio.currentTime;
+  if (which === 'in' && loop.out !== null && loop.in > loop.out) loop.out = null;
+  const song = songs[currentIndex];
+  if (song) song.loop = { in: loop.in, out: loop.out, enabled: loop.enabled };
+  updateLoopButtons();
+  showToast('Loop ' + which + ' set at ' + fmtTime(loop[which]));
 }
 
 function toggleEdit() {
@@ -1295,13 +1352,34 @@ function toggleAutoScroll() {
 const chromatic = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
 const openIdx = [4,9,2,7,11,4];
 const shapeDB = {
-  C:[null,3,2,0,1,0], G:[3,2,0,0,0,3], Am:[null,0,2,2,1,0], Em:[0,2,2,0,0,0],
-  D:[null,null,0,2,3,2], F:[1,3,3,2,1,1], Fmaj7:[null,null,3,2,1,0], Bb:[null,1,3,3,3,1],
-  'F#m':[2,4,4,2,2,2], Fs:[2,4,4,2,2,2], Csm:[null,4,6,6,5,4], E:[0,2,2,1,0,0],
-  A:[null,0,2,2,2,0], Dm:[null,null,0,2,3,1], Gm:[3,5,5,3,3,3], Gsm:[4,6,6,4,4,4],
-  Dsm:[null,6,8,8,7,6], Bm:[null,2,4,4,3,2], Csm:[null,4,6,6,5,4],
-  Ab:[4,6,6,5,4,4], Db:[null,4,6,6,6,4], AbM7:[null,null,1,1,2,1], 'F/C':[3,3,2,0,1,0],
-  'D(F#)':[2,null,0,2,3,2], B:[null,2,4,4,4,2]
+  // Major chords
+  C:[null,3,2,0,1,0], G:[3,2,0,0,0,3], E:[0,2,2,1,0,0], D:[null,null,0,2,3,2],
+  A:[null,0,2,2,2,0], F:[1,3,3,2,1,1], Bb:[null,1,3,3,3,1], Eb:[null,3,4,3,3,1],
+  Ab:[4,6,6,5,4,4], Db:[null,4,6,6,6,4], Cb:[null,2,1,2,2,0],
+  Bm:[null,2,4,4,3,2], Em:[0,2,2,0,0,0], Gm:[3,5,5,3,3,3], Am:[null,0,2,2,1,0],
+  Dm:[null,null,0,2,3,1], C#:[null,4,5,4,5,5], G#:[4,6,6,5,5,4], A#:[null,1,2,2,3,2],
+  D#:[null,6,5,5,6,5], F#:[2,4,4,2,2,2], C#:[null,4,5,4,5,5], D#m:[null,6,8,8,7,6],
+  F#m:[2,4,4,2,2,2], A#m:[null,1,2,2,1,0], Dm7:[null,null,0,2,3,1],
+  
+  // Major 7ths
+  Cmaj7:[null,3,2,0,0,0], Gmaj7:[3,2,0,0,2,3], Dmaj7:[null,null,0,2,3,2],
+  Amaj7:[null,0,2,2,1,0], Fmaj7:[null,null,3,2,1,0], Bbmaj7:[null,1,3,3,3,1],
+  
+  // Minor chords
+  Cm:[null,3,5,5,4,3], Gm:[3,5,5,3,3,3], Am:[null,0,2,2,1,0], Em:[0,2,2,0,0,0],
+  Dm:[null,null,0,2,3,1], Bm:[null,2,4,4,3,2], C#m:[null,4,6,5,5,4], F#m:[2,4,4,2,2,2],
+  Dm:[null,null,0,2,3,1], Em:[0,2,2,0,0,0], G#m:[4,6,6,5,5,4], A#m:[null,1,2,2,1,0],
+  
+  // Suspended
+  Asus2:[null,0,2,0,2,0], Gsus2:[3,2,0,0,0,3], Dsus2:[null,null,0,2,3,2],
+  Dsus4:[null,null,0,2,3,3], Gaddsus4:[3,2,0,0,0,3],
+  
+  // Seventh chords
+  C7:[null,3,2,0,1,3], G7:[3,2,0,0,0,1], D7:[null,null,0,2,1,2], A7:[null,0,2,0,2,0],
+  
+  // Power chords
+  C5:[null,3,5,5,3,0], G5:[3,3,3,0,3,3], D5:[null,null,0,2,3,3], A5:[null,0,2,2,2,0],
+  E5:[0,2,2,2,0,0], F5:[1,3,3,2,1,1], B5:[null,2,2,2,2,2]
 };
 const majorSet = new Set([0,2,4,5,7,9,11]);
 const minorSet = new Set([0,2,3,5,7,8,10]);
@@ -1347,28 +1425,28 @@ function songChords(song){
 
 function chordSVG(name, shape){
   if(!shape) return `<div class="chord-diagram"><div class="chord-name" onclick="playChord('${escapeHtml(name)}')" style="cursor:pointer">${escapeHtml(name)}</div><div style="font-size:.7rem;color:var(--muted);">no shape</div></div>`;
-  // 2:3 ratio - taller than wide (e.g., 180x270)
-  const W=180, H=270, sx=[20,46,72,98,124,150];
+  // 2:3 ratio - taller than wide (e.g., 120x180)
+  const W=120, H=180, sx=[14,30,46,62,78,94];
   const stringNames=['E','A','D','G','B','e'];
   const fingered = shape.filter(f=>f!==null && f!==0);
   const startF = fingered.length ? Math.max(0, Math.min(Math.min(...fingered)-1, 8)) : 0;
   const endF = startF + 4;
-  const nutY = 30, fretH = 40;  // taller fret spacing
+  const nutY = 25, fretH = 30;  // smaller fret spacing
   const rm = name.match(/^([A-G]#?)/);
   const chordRootIdx = rm ? chromatic.indexOf(rm[1]) : -1;
   let svg = `<svg class="fret" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
   // Strings - 6 vertical lines
   for(let i=0;i<6;i++) svg += `<line class="string" x1="${sx[i]}" y1="${nutY}" x2="${sx[i]}" y2="${nutY+fretH*4}"/>`;
   // Nut (thick line at top)
-  svg += `<line class="nut" x1="10" y1="${nutY}" x2="164" y2="${nutY}"/>`;
+  svg += `<line class="nut" x1="8" y1="${nutY}" x2="102" y2="${nutY}"/>`;
   // Frets (4 horizontal lines)
   for(let f=1;f<=4;f++){
     const y = nutY + fretH*f;
-    svg += `<line class="fretline" x1="10" y1="${y}" x2="164" y2="${y}"/>`;
-    svg += `<text x="170" y="${nutY + fretH*f - 4}" class="frettext">${startF+f}</text>`;
+    svg += `<line class="fretline" x1="8" y1="${y}" x2="102" y2="${y}"/>`;
+    svg += `<text x="107" y="${nutY + fretH*f - 3}" class="frettext" style="font-size:7px;">${startF+f}</text>`;
   }
   // String labels at bottom
-  for(let i=0;i<6;i++) svg += `<text class="fret-label" x="${sx[i]}" y="${nutY+fretH*4+18}">${escapeHtml(stringNames[i])}</text>`;
+  for(let i=0;i<6;i++) svg += `<text class="fret-label" x="${sx[i]}" y="${nutY+fretH*4+15}" style="font-size:8px;">${escapeHtml(stringNames[i])}</text>`;
   // Dots for fingers
   for(let s=0;s<6;s++){
     const f = shape[s];
@@ -1377,20 +1455,20 @@ function chordSVG(name, shape){
     const noteName = chromatic[noteIdx];
     const isRoot = chordRootIdx>=0 && noteIdx===chordRootIdx;
     if(f===null){ 
-      svg += `<text x="${x-4}" y="${nutY-10}" class="fret" style="fill:var(--muted); font-weight:600;">×</text>`; 
+      svg += `<text x="${x-3}" y="${nutY-8}" class="fret" style="fill:var(--muted); font-weight:600; font-size:9px;">×</text>`; 
       continue; 
     }
     if(f===0){
       // Open string - circle at nut
-      svg += `<circle class="open ${isRoot?'root':''}" cx="${x}" cy="${nutY-6}" r="7" onclick="playFretNote(${s},0)" style="cursor:pointer" title="${escapeHtml(noteName)} (open)"/>`;
+      svg += `<circle class="open ${isRoot?'root':''}" cx="${x}" cy="${nutY-5}" r="5" onclick="playFretNote(${s},0)" style="cursor:pointer" title="${escapeHtml(noteName)} (open)"/>`;
       continue;
     }
     if(f < startF+1 || f > endF) continue;
     const y = nutY + fretH*(f - startF) - fretH*0.35;
-    svg += `<circle class="dot ${isRoot?'root':''}" cx="${x}" cy="${y}" r="8" onclick="playFretNote(${s},${f})" style="cursor:pointer" title="${escapeHtml(noteName)}"/>`;
+    svg += `<circle class="dot ${isRoot?'root':''}" cx="${x}" cy="${y}" r="6" onclick="playFretNote(${s},${f})" style="cursor:pointer" title="${escapeHtml(noteName)}"/>`;
   }
   svg += `</svg>`;
-  return `<div class="chord-diagram"><div class="chord-name" onclick="playChord('${escapeHtml(name)}')" style="cursor:pointer">${escapeHtml(name)}</div>${svg}</div>`;
+  return `<div class="chord-diagram"><div class="chord-name" onclick="playChord('${escapeHtml(name)}')" style="cursor:pointer; font-size:0.75rem;">${escapeHtml(name)}</div>${svg}</div>`;
 }
 
 function renderFretboard(){
@@ -1418,14 +1496,14 @@ function renderFretboard(){
     }
     const set = pk.minor ? minorSet : majorSet;
     const scale = [...set].map(d=>(pk.root+d)%12).sort((a,b)=>a-b);
-    const svgW=360, svgH=200, nutY=30, fretH=26;
-    const sx=[30,78,126,174,222,270];
+    const svgW=280, svgH=160, nutY=25, fretH=22;
+    const sx=[20,52,84,116,148,180];
     let svg = `<svg class="fret" width="${svgW}" height="${svgH}" viewBox="0 0 ${svgW} ${svgH}">`;
     for(let i=0;i<6;i++) svg += `<line class="string" x1="${sx[i]}" y1="${nutY}" x2="${sx[i]}" y2="${nutY+fretH*5}"/>`;
-    svg += `<line class="nut" x1="10" y1="${nutY}" x2="290" y2="${nutY}"/>`;
-    for(let f=1;f<=5;f++){ svg += `<line class="fretline" x1="10" y1="${nutY+fretH*f}" x2="290" y2="${nutY+fretH*f}"/>`; svg += `<text x="298" y="${nutY+fretH*f-4}" class="frettext">${f}</text>`; }
+    svg += `<line class="nut" x1="8" y1="${nutY}" x2="210" y2="${nutY}"/>`;
+    for(let f=1;f<=5;f++){ svg += `<line class="fretline" x1="8" y1="${nutY+fretH*f}" x2="210" y2="${nutY+fretH*f}"/>`; svg += `<text x="220" y="${nutY+fretH*f-3}" class="frettext" style="font-size:7px;">${f}</text>`; }
     const sNames=['E','A','D','G','B','e'];
-    for(let i=0;i<6;i++) svg += `<text class="fret-label" x="${sx[i]}" y="${nutY+fretH*5+18}">${escapeHtml(sNames[i])}</text>`;
+    for(let i=0;i<6;i++) svg += `<text class="fret-label" x="${sx[i]}" y="${nutY+fretH*5+15}" style="font-size:8px;">${escapeHtml(sNames[i])}</text>`;
     for(let s=0;s<6;s++){
       for(let f=0;f<=5;f++){
         const idx = (openIdx[s] + f) % 12;
@@ -1434,7 +1512,7 @@ function renderFretboard(){
         const y = f===0 ? nutY-6 : nutY + fretH*f - fretH*0.35;
         const cls = deg===0 ? 'dot root' : 'dot';
         const noteName = chromatic[idx];
-        svg += `<circle class="${cls}" cx="${sx[s]}" cy="${y}" r="${deg===0?7:5}" onclick="playFretNote(${s},${f})" style="cursor:pointer" title="${escapeHtml(noteName)}${f===0?' (open)':''}"/>`;
+        svg += `<circle class="${cls}" cx="${sx[s]}" cy="${y}" r="${deg===0?5:3.5}" onclick="playFretNote(${s},${f})" style="cursor:pointer" title="${escapeHtml(noteName)}${f===0?' (open)':''}"/>`;
       }
     }
     svg += `</svg>`;
