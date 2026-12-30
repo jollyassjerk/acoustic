@@ -432,11 +432,29 @@ svg.fret { display: block; margin: 0 auto; }
   
   /* Offcanvas not needed on desktop */
   .offcanvas-custom { display: none; }
+  
+  /* Persistent desktop sidebar */
+  #desktop-sidebar {
+    display: block !important;
+    position: fixed;
+    top: 64px; left: 0; bottom: 0;
+    width: 280px;
+    background: var(--panel);
+    border-right: var(--line);
+    overflow-y: auto;
+    z-index: 1010;
+    padding: 0.5rem;
+  }
+  #desktop-sidebar .offcanvas-header-custom { border-bottom: var(--line); padding: 0.5rem; margin: -0.5rem -0.5rem 0.5rem -0.5rem; }
+  #desktop-sidebar .offcanvas-title-custom { font-size: 0.85rem; }
+  #desktop-sidebar .search-box { padding: 0.5rem; border-bottom: var(--line); margin: 0 -0.5rem 0.5rem -0.5rem; }
+  #desktop-sidebar .search-box input { padding: 0.5rem 0.75rem; }
 }
 
 @media (max-width: 767.98px) {
   #desktop-toolbar { display: none !important; }
   .offcanvas-custom { display: block; }
+  #desktop-sidebar { display: none !important; }
 }
 
 /* ===== Print Styles ===== */
@@ -518,6 +536,18 @@ svg.fret { display: block; margin: 0 auto; }
     <button class="btn btn-sm" onclick="toggleEdit()" title="Edit song">✎ Edit</button>
   </div>
 </div>
+
+<!-- Desktop Sidebar (Setlist) -->
+<aside id="desktop-sidebar" aria-label="Setlist">
+  <div class="offcanvas-header-custom d-flex justify-content-between align-items-center">
+    <h5 class="offcanvas-title offcanvas-title-custom" id="desktopSidebarLabel">Setlist</h5>
+    <button type="button" class="btn-close btn-close-white" onclick="document.getElementById('search-input').value=''; renderSidebar();" aria-label="Clear filter" style="filter: invert(1);"></button>
+  </div>
+  <div class="search-box">
+    <input type="text" id="search-input-desktop" placeholder="Filter song or artist...">
+  </div>
+  <div id="song-list-desktop"></div>
+</aside>
 
 <!-- Main Content -->
 <main>
@@ -690,6 +720,18 @@ let controlsSheet = null;
 document.addEventListener('DOMContentLoaded', () => {
   setlistOffcanvas = new bootstrap.Offcanvas(document.getElementById('setlistOffcanvas'));
   controlsSheet = document.getElementById('controlsSheet');
+  
+  // Desktop search input
+  const desktopSearch = document.getElementById('search-input-desktop');
+  if (desktopSearch) {
+    desktopSearch.addEventListener('input', renderSidebar);
+  }
+  
+  // Mobile search input (in offcanvas)
+  const mobileSearch = document.getElementById('search-input');
+  if (mobileSearch) {
+    mobileSearch.addEventListener('input', renderSidebar);
+  }
   
   // Close sheet on outside click
   document.addEventListener('click', (e) => {
@@ -886,26 +928,57 @@ function escapeHtml(str) {
 
 // ===== Render sidebar (setlist) =====
 function renderSidebar() {
-  const filter = document.getElementById('search-input').value.toLowerCase();
-  const listEl = document.getElementById('song-list');
-  listEl.innerHTML = '';
-  songs.forEach((song, idx) => {
-    if (filter && !song.title.toLowerCase().includes(filter) && !song.artist.toLowerCase().includes(filter)) return;
-    const semi = transposeMap[song.id] || 0;
-    const activeKey = transposeChord(song.key || 'G', semi);
-    const div = document.createElement('div');
-    div.className = 'song-item' + (idx === currentIndex ? ' active' : '');
-    div.onclick = () => selectSong(idx);
-    div.innerHTML = `
-      <span class="song-num">${idx + 1}.</span>
-      <div class="song-info">
-        <div class="song-title">${escapeHtml(song.title)}</div>
-        <div class="song-artist">${escapeHtml(song.artist)}</div>
-      </div>
-      <span class="song-key-badge">${escapeHtml(activeKey)}</span>
-    `;
-    listEl.appendChild(div);
-  });
+  // Read filter from whichever search input is visible
+  const mobileInput = document.getElementById('search-input');
+  const desktopInput = document.getElementById('search-input-desktop');
+  const filter = (mobileInput ? mobileInput.value : '') || (desktopInput ? desktopInput.value : '');
+  const filterLower = filter.toLowerCase();
+
+  // Render to mobile offcanvas
+  const mobileList = document.getElementById('song-list');
+  if (mobileList) {
+    mobileList.innerHTML = '';
+    songs.forEach((song, idx) => {
+      if (filterLower && !song.title.toLowerCase().includes(filterLower) && !song.artist.toLowerCase().includes(filterLower)) return;
+      const semi = transposeMap[song.id] || 0;
+      const activeKey = transposeChord(song.key || 'G', semi);
+      const div = document.createElement('div');
+      div.className = 'song-item' + (idx === currentIndex ? ' active' : '');
+      div.onclick = () => selectSong(idx);
+      div.innerHTML = `
+        <span class="song-num">${idx + 1}.</span>
+        <div class="song-info">
+          <div class="song-title">${escapeHtml(song.title)}</div>
+          <div class="song-artist">${escapeHtml(song.artist)}</div>
+        </div>
+        <span class="song-key-badge">${escapeHtml(activeKey)}</span>
+      `;
+      mobileList.appendChild(div);
+    });
+  }
+
+  // Render to desktop sidebar
+  const desktopList = document.getElementById('song-list-desktop');
+  if (desktopList) {
+    desktopList.innerHTML = '';
+    songs.forEach((song, idx) => {
+      if (filterLower && !song.title.toLowerCase().includes(filterLower) && !song.artist.toLowerCase().includes(filterLower)) return;
+      const semi = transposeMap[song.id] || 0;
+      const activeKey = transposeChord(song.key || 'G', semi);
+      const div = document.createElement('div');
+      div.className = 'song-item' + (idx === currentIndex ? ' active' : '');
+      div.onclick = () => selectSong(idx);
+      div.innerHTML = `
+        <span class="song-num">${idx + 1}.</span>
+        <div class="song-info">
+          <div class="song-title">${escapeHtml(song.title)}</div>
+          <div class="song-artist">${escapeHtml(song.artist)}</div>
+        </div>
+        <span class="song-key-badge">${escapeHtml(activeKey)}</span>
+      `;
+      desktopList.appendChild(div);
+    });
+  }
 }
 
 // ===== Render current song =====
