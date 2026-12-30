@@ -336,6 +336,25 @@ main {
   text-align: center;
 }
 
+/* Fixed width buttons to prevent layout shifts */
+.key-display, .navbar-nav .nav-link, #navbar-key, #desktop-key, #sheet-key {
+  min-width: 70px;
+  flex-shrink: 0;
+}
+
+.nav-link, .key-display {
+  white-space: nowrap;
+}
+
+/* Fixed width for control buttons */
+.control-group .btn-sm {
+  min-width: 60px;
+}
+
+#desktop-toolbar .btn-sm {
+  min-width: 60px;
+}
+
 /* ===== Toast ===== */
 #toast {
   position: fixed;
@@ -514,7 +533,10 @@ svg.fret { display: block; margin: 0 auto; }
 
 <!-- Navbar -->
 <nav class="navbar navbar-custom d-flex justify-content-between align-items-center">
-  <a class="navbar-brand navbar-brand-custom" href="#">Acoustic Setlist</a>
+  <a class="navbar-brand navbar-brand-custom" href="/" target="_blank" rel="noopener" title="Home">
+    <img src="/sasignature.svg" alt="SA" style="height: 32px; width: auto; vertical-align: middle; margin-right: 0.5rem;">
+    Acoustic Setlist
+  </a>
   
   <div class="d-flex align-items-center gap-1">
     <!-- Key display -->
@@ -1358,7 +1380,7 @@ const shapeDB = {
   Ab:[4,6,6,5,4,4], Db:[null,4,6,6,6,4], Cb:[null,2,1,2,2,0],
   Bm:[null,2,4,4,3,2], Em:[0,2,2,0,0,0], Gm:[3,5,5,3,3,3], Am:[null,0,2,2,1,0],
   Dm:[null,null,0,2,3,1], C#:[null,4,5,4,5,5], G#:[4,6,6,5,5,4], A#:[null,1,2,2,3,2],
-  D#:[null,6,5,5,6,5], F#:[2,4,4,2,2,2], C#:[null,4,5,4,5,5], D#m:[null,6,8,8,7,6],
+  D#:[null,6,5,5,6,5], F#:[2,4,4,2,2,2], C#:[null,4,5,4,5,5], 'D#m':[null,6,8,8,7,6],
   F#m:[2,4,4,2,2,2], A#m:[null,1,2,2,1,0], Dm7:[null,null,0,2,3,1],
   
   // Major 7ths
