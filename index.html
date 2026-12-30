@@ -531,6 +531,9 @@
     /* Collapse edit/admin tools on phones — they're for the computer, not the gig */
     #edit-toggle-btn { display: none !important; }
     #fretboard-wrap { display: none !important; }
+    /* Hide right tool-group, show the tools menu instead */
+    #tools-right { display: none !important; }
+    #tools-menu { display: flex !important; }
     .player-bar .btn { font-size: 0.68rem; padding: 3px 6px; }
     /* Make the song the star: full width, readable, chord lines visible edge to edge */
     .chart-header h2 { font-size: 1.45rem; margin: 0 0 4px 0; }
@@ -551,6 +554,42 @@
     #toolbar button.btn { padding: 5px 7px; font-size: 0.72rem; }
     #toolbar button.btn span { display: none; } /* hide text labels, keep icons */
     #chart-title { word-break: break-word; }
+  }
+
+  /* Tools menu (mobile collapsed toolbar) */
+  #tools-menu { display: none; }
+  .tools-menu { position: relative; }
+  .menu-trigger { white-space: nowrap; }
+  .menu-panel {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 6px);
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    padding: 6px;
+    min-width: 160px;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .menu-panel[hidden] { display: none; }
+  .menu-item {
+    background: transparent;
+    border: none;
+    color: var(--text);
+    padding: 10px 14px;
+    text-align: left;
+    font-size: 0.88rem;
+    cursor: pointer;
+    border-radius: 6px;
+    width: 100%;
+  }
+  .menu-item:hover { background: var(--panel-hover); color: var(--accent); }
+  @media (max-width: 600px) {
+    .menu-panel { right: 0; left: auto; min-width: 180px; }
   }
 
   /* Print Styles: Clean White Paper, 1 Song Per Page */
@@ -661,13 +700,24 @@
       <button class="btn" onclick="transpose(1)">+1</button>
       <button class="btn" onclick="resetTranspose()">0</button>
     </div>
-    <div class="tool-group">
+    <div class="tool-group" id="tools-right">
       <button class="btn" onclick="changeFont(-1)">A-</button>
       <button class="btn" onclick="changeFont(1)">A+</button>
       <button class="btn" id="scroll-btn" onclick="toggleAutoScroll()">Scroll: Off</button>
       <button class="btn" id="edit-toggle-btn" onclick="toggleEdit()">Edit Song</button>
       <button class="btn" onclick="toggleTheme()">Theme</button>
       <button class="btn primary" onclick="printBook()">Print Book</button>
+    </div>
+    <!-- Mobile: collapsed tools menu -->
+    <div id="tools-menu" class="tools-menu" role="menu" aria-label="Tools">
+      <button class="menu-trigger btn" onclick="toggleToolsMenu()" aria-expanded="false" aria-haspopup="true">⋯ Tools</button>
+      <div class="menu-panel" id="tools-menu-panel" role="menu" hidden>
+        <button class="menu-item" role="menuitem" onclick="changeFont(-1)">A−</button>
+        <button class="menu-item" role="menuitem" onclick="changeFont(1)">A+</button>
+        <button class="menu-item" role="menuitem" onclick="toggleAutoScroll()">Auto-scroll</button>
+        <button class="menu-item" role="menuitem" onclick="toggleTheme()">Toggle theme</button>
+        <button class="menu-item" role="menuitem" onclick="printBook()">Print book</button>
+      </div>
     </div>
   </div>
 
@@ -1320,6 +1370,33 @@ function toggleTheme() {
 
 function toggleSidebar() {
   document.getElementById('sidebar').classList.toggle('open');
+}
+
+function toggleToolsMenu() {
+  const panel = document.getElementById('tools-menu-panel');
+  const trigger = document.querySelector('.menu-trigger');
+  const hidden = panel.hasAttribute('hidden');
+  if (hidden) {
+    panel.removeAttribute('hidden');
+    trigger.setAttribute('aria-expanded', 'true');
+    // Close on outside click
+    setTimeout(() => {
+      document.addEventListener('click', closeToolsMenu, { once: true });
+    }, 0);
+  } else {
+    panel.setAttribute('hidden', '');
+    trigger.setAttribute('aria-expanded', 'false');
+  }
+}
+
+function closeToolsMenu(e) {
+  const panel = document.getElementById('tools-menu-panel');
+  const trigger = document.querySelector('.menu-trigger');
+  const menu = document.getElementById('tools-menu');
+  if (!menu.contains(e.target)) {
+    panel.setAttribute('hidden', '');
+    trigger.setAttribute('aria-expanded', 'false');
+  }
 }
 
 function printBook() {
