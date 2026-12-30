@@ -1,19 +1,14 @@
 const express = require('express');
 const fs = require('fs');
 const path = require('path');
-const basicAuth = require('express-basic-auth');
 
 const app = express();
 const PORT = process.env.PORT || 3001;
 const SONGS_PATH = '/var/www/html/acoustic/songs.js';
 const STATIC_DIR = '/var/www/html/acoustic';
 
-// Basic auth using the same credentials as .htaccess
-app.use(basicAuth({
-  users: { 'sean': 'password' }, // matches .htpasswd
-  challenge: true,
-  realm: 'Acoustic Songbook'
-}));
+// Trust proxy (Apache) - authentication handled by Apache .htaccess
+app.set('trust proxy', true);
 
 app.use(express.json({ limit: '1mb' }));
 
