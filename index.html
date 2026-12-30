@@ -771,32 +771,33 @@ function showToast(msg) {
 
 // ===== Persistence =====
 function persistSongs() {
-  const text = 'const DEFAULT_SONGS = ' + JSON.stringify(songs, null, 2) + ';\n';
-  const blob = new Blob([text], { type: 'text/javascript' });
-
-  function downloadFallback() {
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'songs.js';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-    showToast('songs.js downloaded — replace the repo file to keep edits.');
-  }
-
-  if (window.showSaveFilePicker) {
-    window.showSaveFilePicker({
-      suggestedName: 'songs.js',
-      types: [{ description: 'JavaScript file', accept: { 'application/javascript': ['.js'] } }],
-    }).then(handle => handle.createWritable())
-      .then(writable => writable.write(blob).then(() => writable.close()))
-      .then(() => showToast('songs.js saved to the location you picked.'))
-      .catch(err => { if (err.name === 'AbortError') showToast('Save cancelled.'); else downloadFallback(); });
-  } else {
-    downloadFallback();
-  }
+  const payload = songs;
+  fetch('/acoustic/api/songs', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+    credentials: 'include'
+  })
+    .then(r => r.json())
+    .then(data => {
+      if (data.ok) showToast('Saved to server!');
+      else throw new Error(data.error || 'Save failed');
+    })
+    .catch(err => {
+      console.error('Server save failed:', err);
+      // Fallback: download file
+      const text = 'const DEFAULT_SONGS = ' + JSON.stringify(songs, null, 2) + ';\n';
+      const blob = new Blob([text], { type: 'text/javascript' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'songs.js';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Server save failed — songs.js downloaded as backup.');
+    });
   try { localStorage.setItem('acoustic-songs', JSON.stringify(songs)); } catch (e) {}
 }
 
