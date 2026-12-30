@@ -5,896 +5,719 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Acoustic Bar Gig Songbook</title>
+
+<!-- Bootstrap 5 CSS -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
 <style>
-  :root {
-    --ink: #151515;
-    --pink: #fb398a;
-    --acid: #dcff39;
-    --paper: #f1eee5;
-    --line: 2px solid var(--ink);
-    --bg: var(--paper);
-    --panel: var(--paper);
-    --panel-hover: rgba(21, 21, 21, 0.08);
-    --border: var(--line);
-    --text: var(--ink);
-    --muted: rgba(21, 21, 21, 0.55);
-    --accent: var(--pink);
-    --accent-dim: rgba(251, 57, 138, 0.15);
-    --chord: var(--pink);
-    --section: var(--acid);
-    --danger: var(--pink);
-    --success: var(--acid);
-    --font-size: 16px;
-  }
-
-  body.light-mode {
-    --bg: #f1eee5;
-    --panel: #f1eee5;
-    --panel-hover: rgba(21, 21, 21, 0.04);
-    --border: var(--line);
-    --text: #151515;
-    --muted: rgba(21, 21, 21, 0.55);
-    --accent: var(--pink);
-    --accent-dim: rgba(251, 57, 138, 0.15);
-    --chord: var(--pink);
-    --section: var(--acid);
-  }
-
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    font-family: Arial, Helvetica, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    display: flex;
-    height: 100vh;
-    overflow-y: auto;
-  }
-
-  /* Sidebar */
-  #sidebar {
-    width: 315px;
-    background: var(--panel);
-    border-right: 1px solid var(--border);
-    display: flex;
-    flex-direction: column;
-    flex-shrink: 0;
-    transition: transform 0.25s ease;
-    z-index: 20;
-  }
-  .sidebar-header {
-    padding: 14px 16px;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-  .sidebar-header h1 {
-    margin: 0 0 3px 0;
-    font-size: 1.02rem;
-    letter-spacing: 0.02em;
-    color: var(--accent);
-  }
-  .sidebar-sub {
-    font-size: 0.76rem;
-    color: var(--muted);
-  }
-  .search-box {
-    padding: 10px 12px;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    gap: 6px;
-  }
-  .search-box input {
-    flex: 1;
-    min-width: 0;
-    padding: 7px 10px;
-    border-radius: 6px;
-    border: 1px solid var(--border);
-    background: var(--bg);
-    color: var(--text);
-    font-size: 0.88rem;
-  }
-  #song-list {
-    flex: 1;
-    overflow-y: auto;
-    padding: 6px;
-  }
-  .song-item {
-    padding: 8px 10px;
-    border-radius: 6px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    border: 1px solid transparent;
-    margin-bottom: 3px;
-  }
-  .song-item:hover { background: var(--panel-hover); }
-  .song-item.active {
-    background: var(--accent-dim);
-    border-color: var(--accent);
-  }
-  .song-num {
-    font-family: monospace;
-    font-size: 0.8rem;
-    color: var(--muted);
-    width: 22px;
-    flex-shrink: 0;
-  }
-  .song-info {
-    flex: 1;
-    min-width: 0;
-  }
-  .song-title {
-    font-weight: 600;
-    font-size: 0.87rem;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .song-artist {
-    font-size: 0.74rem;
-    color: var(--muted);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .song-key-badge {
-    font-family: monospace;
-    font-size: 0.74rem;
-    padding: 2px 6px;
-    border-radius: 4px;
-    background: var(--bg);
-    border: 1px solid var(--border);
-    color: var(--chord);
-    flex-shrink: 0;
-  }
-  .reorder-btns {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-  .reorder-btns button {
-    background: transparent;
-    border: none;
-    color: var(--muted);
-    cursor: pointer;
-    font-size: 0.65rem;
-    padding: 0 3px;
-    line-height: 1;
-  }
-  .reorder-btns button:hover { color: var(--accent); }
-
-  .sidebar-footer {
-    padding: 10px 12px;
-    border-top: 1px solid var(--border);
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-
-  /* Main Stage */
-  #main {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    height: 100vh;
-  }
-  #toolbar {
-    background: var(--panel);
-    border-bottom: 1px solid var(--border);
-    padding: 105px 16px 10px 16px;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-    justify-content: space-between;
-  }
-  .tool-group {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex-wrap: wrap;
-  }
-  button.btn {
-    background: var(--bg);
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 6px 10px;
-    font-size: 0.82rem;
-    cursor: pointer;
-    font-weight: 500;
-  }
-  button.btn:hover {
-    border-color: var(--accent);
-    color: var(--accent);
-  }
-  button.btn.primary {
-    background: var(--accent);
-    color: #111;
-    border-color: var(--accent);
-    font-weight: 700;
-  }
-  button.btn.github {
-    background: #1f2937;
-    color: #f9fafb;
-    border-color: #4b5563;
-    font-weight: 600;
-  }
-  button.btn.github:hover {
-    border-color: var(--success);
-    color: var(--success);
-  }
-  button.btn.danger {
-    border-color: var(--danger);
-    color: var(--danger);
-  }
-  button.btn.danger:hover {
-    background: var(--danger);
-    color: #fff;
-  }
-  .pill {
-    font-family: monospace;
-    font-size: 0.82rem;
-    padding: 4px 8px;
-    background: var(--bg);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-  }
-
-  /* Chart Viewport */
-  #chart-container {
-    flex: 1;
-    overflow-y: auto;
-    padding: 110px 24px 80px 24px;
-    width: 100%;
-    max-width: none;
-  }
-  .chart-header {
-    border-bottom: 2px solid var(--border);
-    padding-bottom: 12px;
-    margin-bottom: 18px;
-  }
-  .chart-header h2 {
-    margin: 0 0 6px 0;
-    font-size: 1.65rem;
-  }
-  .chart-meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    font-size: 0.88rem;
-    color: var(--muted);
-  }
-  .chart-meta span strong { color: var(--text); }
-  .chart-notes {
-    margin-top: 8px;
-    font-size: 0.85rem;
-    color: var(--accent);
-    font-style: italic;
-  }
-
-  .chart-links {
-    margin-top: 6px;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 0.8rem;
-    color: var(--muted);
-  }
-  .chart-links a {
-    color: var(--accent);
-    text-decoration: none;
-    border-bottom: 1px solid transparent;
-  }
-  .chart-links a:hover { border-bottom: 1px solid var(--accent); }
-  .chart-links .sep { color: var(--border); margin: 0 2px; }
-
-
-  /* Fretboard / neckboard visualization */
-  #fretboard-wrap { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 10px; }
-  .fb-tabs { display: flex; gap: 8px; margin-bottom: 8px; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
-  .fb-tab { background: transparent; border: 1px solid var(--border); color: var(--muted); padding: 2px 10px; border-radius: 4px; cursor: pointer; font-size: 0.8rem; }
-  .fb-tab.active { color: var(--accent); border-color: var(--accent); background: var(--accent-dim); }
-  #fretboard { display: flex; flex-wrap: wrap; gap: 14px; justify-content: flex-start; }
-  .chord-diagram { text-align: center; }
-  .chord-name { font-size: 0.8rem; font-weight: 600; margin-bottom: 6px; color: var(--text); }
-  svg.fret { display: block; margin: 0 auto; }
-  .fret text { font: 600 11px system-ui; fill: var(--muted); }
-  .fret .nut { stroke: var(--text); stroke-width: 3; }
-  .fret .fretline { stroke: var(--border); stroke-width: 1.5; }
-  .fret .string { stroke: var(--border); stroke-width: 1; }
-  .fret .dot { fill: var(--accent); }
-  .fret .dot.root { fill: var(--section); }
-  .fret .open { fill: none; stroke: var(--text); stroke-width: 2; }
-  .fret .muted { fill: none; stroke: var(--muted); stroke-width: 2; }
-  .fret-label { font: 600 10px system-ui; fill: var(--muted); text-anchor: middle; }
-  .fret .dot, .fret .open { cursor: pointer; }
-  .fret .dot:hover, .fret .open:hover { filter: brightness(1.25); }
-  .chord-btn { cursor: pointer; color: var(--chord); text-decoration: underline; text-decoration-color: rgba(56,189,248,0.35); }
-  .chord-btn:hover { color: var(--chord); text-decoration-color: var(--chord); }
-  .btn.fretboard { background: var(--panel-hover); border-color: var(--border); }
-
-  /* Monospace Chord + Lyric Rendering */
-  .chart-body {
-    font-family: "Courier Prime", "Roboto Mono", Consolas, Menlo, monospace;
-    font-size: var(--font-size);
-    line-height: 1.45;
-  }
-  .section-label {
-    color: var(--section);
-    font-weight: 700;
-    margin-top: 18px;
-    margin-bottom: 4px;
-    text-transform: uppercase;
-    font-size: 0.85em;
-    letter-spacing: 0.06em;
-  }
-  .lyric-block {
-    margin-bottom: 6px;
-    white-space: pre;
-    overflow-x: auto;
-  }
-  .chord-line {
-    color: var(--chord);
-    font-weight: 700;
-    min-height: 1.15em;
-  }
-  .lyric-line {
-    color: var(--text);
-  }
-
-  /* Full Metadata + Chart Edit Form */
-  #edit-panel {
-    display: none;
-    position: fixed;
-    top: 105px;
-    left: 315px;
-    right: 0;
-    bottom: 60px;
-    background: var(--bg);
-    padding: 16px 32px;
-    margin: 0;
-    flex-direction: column;
-    gap: 0;
-    z-index: 55;
-    overflow-y: auto;
-  }
-  @media (max-width: 780px) {
-    #edit-panel { left: 0; right: 0; padding: 12px 16px; }
-  }
-  .edit-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 12px;
-    margin-bottom: 12px;
-  }
-  .field-group {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-  .field-group.stretch {
-    flex: 1;
-    min-height: 0;
-  }
-  .field-group.stretch textarea {
-    flex: 1;
-    min-height: 140px;
-    height: auto;
-  }
-  .field-group label {
-    font-size: 0.78rem;
-    font-weight: 600;
-    color: var(--muted);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-  }
-  .field-group input {
-    background: var(--bg);
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 8px 10px;
-    font-size: 0.92rem;
-  }
-  .field-group input:focus, #edit-panel textarea:focus {
-    outline: none;
-    border-color: var(--accent);
-  }
-  #edit-panel textarea {
-    width: 100%;
-    background: var(--bg);
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 12px;
-    font-family: "Courier Prime", Consolas, monospace;
-    font-size: 14px;
-    line-height: 1.5;
-    resize: none;
-    overflow-y: auto;
-  }
-  .edit-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  /* Toast notification */
-  #toast {
-    position: fixed;
-    bottom: 20px;
-    right: 20px;
-    background: var(--success);
-    color: #052e16;
-    font-weight: 700;
-    padding: 10px 16px;
-    border-radius: 8px;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
-    font-size: 0.88rem;
-    opacity: 0;
-    pointer-events: none;
-    transform: translateY(10px);
-    transition: opacity 0.2s ease, transform 0.2s ease;
-    z-index: 100;
-  }
-  #toast.show {
-    opacity: 1;
-    transform: translateY(0);
-  }
-
-  /* Chart audio player — fixed header, always available at top of chart area */
-  #chart-player {
-    position: fixed;
-    top: 0;
-    left: 315px;
-    right: 0;
-    z-index: 50;
-    background: var(--panel);
-    border-bottom: 1px solid var(--border);
-    padding: 8px 32px 6px 32px;
-  }
-  @media (max-width: 780px) {
-    #chart-player { left: 0; right: 0; padding: 8px 16px 6px 16px; }
-  }
-  #chart-player audio { width: 100%; display: block; margin-bottom: 4px; height: 42px; }
-  .player-bar {
-    display: flex;
-    gap: 6px;
-    align-items: center;
-    flex-wrap: wrap;
-    margin-top: 4px;
-  }
-  .player-bar .btn { font-size: 0.72rem; padding: 4px 8px; }
-  .player-bar .btn.active { color: var(--success); border-color: var(--success); }
-  .player-time {
-    margin-left: auto;
-    font-family: monospace;
-    font-size: 0.78rem;
-    color: var(--muted);
-    white-space: nowrap;
-  }
-  .player-hint {
-    font-size: 0.72rem;
-    color: var(--muted);
-    margin-top: 5px;
-    height: 1.2em;
-  }
-
-  /* Keep the edit-action bar (Save/Cancel/Delete) fixed at bottom while editing */
-  .edit-actions {
-    position: fixed;
-    bottom: 0;
-    left: 315px;
-    right: 0;
-    z-index: 60;
-    padding: 10px 32px 12px 32px;
-    border-top: 1px solid var(--border);
-    background: var(--panel);
-    display: none; /* shown by setEditMode */
-  }
-  @media (max-width: 780px) {
-    .edit-actions { left: 0; right: 0; padding: 10px 16px 12px 16px; }
-  }
-
-  /* Print All Book Container (Hidden on screen) */
-  #print-book { display: none; }
-
-  /* Mobile toggle */
-  #menu-toggle { display: none; }
-  @media (max-width: 780px) {
-    #sidebar {
-      position: fixed;
-      top: 0; bottom: 0; left: 0;
-      transform: translateX(-100%);
-    }
-    #sidebar.open { transform: translateX(0); }
-    #menu-toggle { display: inline-block; }
-    #chart-container { padding: 110px 16px 16px 16px; }
-  }
-
-  /* Tools menu (mobile collapsed toolbar) */
-  #tools-menu { display: none; }
-  .tools-menu { position: relative; }
-  .menu-trigger { white-space: nowrap; }
-  .menu-panel {
-    position: absolute;
-    right: 0;
-    top: calc(100% + 6px);
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
-    padding: 6px;
-    min-width: 160px;
-    z-index: 100;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-  .menu-panel[hidden] { display: none; }
-  .menu-item {
-    background: transparent;
-    border: none;
-    color: var(--text);
-    padding: 10px 14px;
-    text-align: left;
-    font-size: 0.88rem;
-    cursor: pointer;
-    border-radius: 6px;
-    width: 100%;
-  }
-  .menu-item:hover { background: var(--panel-hover); color: var(--accent); }
-  @media (max-width: 768px) {
-    .menu-panel { right: 0; left: auto; min-width: 180px; }
-  }
-
-  /* ---------- Phone-specific: feature the song, collapse admin/edit ---------- */
-  @media (max-width: 1024px) {
-    body { --font-size: 17px; }
-    #chart-container { padding: 100px 12px 100px 12px; }
-    #chart-player { padding: 6px 12px 4px 12px; }
-    #chart-player audio { height: 36px; }
-    /* Collapse edit/admin tools on phones — they're for the computer, not the gig */
-    #edit-toggle-btn { display: none !important; }
-    #fretboard-wrap { display: none !important; }
-    /* Hide right tool-group, show the tools menu instead */
-    #tools-right { display: none !important; }
-    #tools-menu { display: flex !important; }
-    .player-bar .btn { font-size: 0.68rem; padding: 3px 6px; }
-    /* Make the song the star: full width, readable, chord lines visible edge to edge */
-    .chart-header h2 { font-size: 1.45rem; margin: 0 0 4px 0; }
-    .chart-meta { font-size: 0.8rem; gap: 8px; }
-    .chart-notes { font-size: 0.85rem; }
-    .chart-body { font-size: 17px; line-height: 1.55; }
-    .lyric-block {
-      margin-bottom: 8px;
-      white-space: pre;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-    }
-    .chord-line { min-height: 1.2em; }
-    .section-label { font-size: 0.8em; margin-top: 14px; margin-bottom: 3px; }
-    /* Shrink crowded toolbar buttons */
-    #toolbar { padding-top: 95px; gap: 4px; }
-    #toolbar .tool-group { gap: 4px; }
-    #toolbar button.btn { padding: 5px 7px; font-size: 0.72rem; }
-    #toolbar button.btn span { display: none; } /* hide text labels, keep icons */
-    #chart-title { word-break: break-word; }
-  }
-
-  /* Print Styles: Clean White Paper, 1 Song Per Page */
-  @media print {
-    body {
-      background: #fff !important;
-      color: #000 !important;
-      height: auto;
-      overflow: visible;
-      display: block;
-    }
-    #sidebar, #toolbar, #chart-container, #toast { display: none !important; }
-    #print-book {
-      display: block !important;
-    }
-    .print-page {
-      page-break-after: always;
-      break-after: page;
-      padding: 0.25in;
-    }
-    .print-page:last-child {
-      page-break-after: auto;
-      break-after: auto;
-    }
-    .print-header {
-      border-bottom: 2px solid #000;
-      padding-bottom: 6px;
-      margin-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-    }
-    .print-header h2 { margin: 0; font-size: 18pt; color: #000; }
-    .print-meta { font-size: 10pt; color: #333; margin-bottom: 10px; }
-    .print-columns {
-      column-count: 2;
-      column-gap: 24px;
-      font-family: "Courier Prime", Consolas, monospace;
-      font-size: 10.5pt;
-      line-height: 1.32;
-    }
-    .section-label { color: #000; text-decoration: underline; margin-top: 10px; }
-    .chord-line { color: #000; font-weight: 800; }
-    .lyric-line { color: #111; }
-
-  .chord-line-alt, .lyric-line-alt { white-space: pre; }
-    .lyric-block { break-inside: avoid; }
-  }
-/* ---------- bigsexysean.online theme flourishes ---------- */
-.btn {
-  text-transform: uppercase;
-  font-weight: 900;
-  letter-spacing: 0.08em;
-  border: var(--line);
-  box-shadow: 3px 3px 0 var(--ink);
+:root {
+  --ink: #151515;
+  --pink: #fb398a;
+  --acid: #dcff39;
+  --paper: #f1eee5;
+  --line: 2px solid var(--ink);
+  --bg: var(--paper);
+  --panel: var(--paper);
+  --panel-hover: rgba(21, 21, 21, 0.08);
+  --border: var(--line);
+  --text: var(--ink);
+  --muted: rgba(21, 21, 21, 0.55);
+  --accent: var(--pink);
+  --accent-dim: rgba(251, 57, 138, 0.15);
+  --chord: var(--pink);
+  --section: var(--acid);
+  --danger: var(--pink);
+  --success: var(--acid);
+  --font-size: 14px;
 }
-.btn:hover { transform: scale(1.03); }
-.btn.primary { background: var(--pink); color: var(--ink); }
-.btn.primary:hover { background: var(--acid); }
-.btn.danger { border-color: var(--pink); color: var(--pink); }
-.btn.danger:hover { background: var(--pink); color: var(--paper); }
-.btn.github { border: var(--line); color: var(--ink); box-shadow: 3px 3px 0 var(--ink); }
-.btn.github:hover { border-color: var(--acid); color: var(--acid); }
-.pill { border: var(--line); }
+
+body.light-mode {
+  --bg: #f1eee5;
+  --panel: #f1eee5;
+  --panel-hover: rgba(21, 21, 21, 0.04);
+  --border: var(--line);
+  --text: #151515;
+  --muted: rgba(21, 21, 21, 0.55);
+  --accent: var(--pink);
+  --accent-dim: rgba(251, 57, 138, 0.15);
+  --chord: var(--pink);
+  --section: var(--acid);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ===== Navbar (fixed top) ===== */
+.navbar-custom {
+  background: var(--panel);
+  border-bottom: var(--line);
+  padding: 0.5rem 0.75rem;
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 1030;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.navbar-brand-custom {
+  font-family: 'Space Mono', monospace;
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--accent) !important;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.navbar-nav .nav-link {
+  color: var(--text) !important;
+  font-weight: 500;
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
+  transition: all 0.15s ease;
+}
+
+.navbar-nav .nav-link:hover {
+  color: var(--accent) !important;
+  background: var(--accent-dim);
+}
+
+.navbar-nav .nav-link.active {
+  color: var(--accent) !important;
+  background: var(--accent-dim);
+}
+
+.navbar-toggler {
+  border: var(--line);
+  padding: 0.25rem 0.5rem;
+}
+
+.navbar-toggler:focus { box-shadow: none; }
+
+/* ===== Main content area ===== */
+main {
+  flex: 1;
+  padding-top: 64px; /* navbar height */
+  padding-bottom: 90px; /* space for bottom controls */
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* ===== Chart container ===== */
+.chart-container {
+  padding: 1rem;
+  max-width: 100%;
+}
+
+.chart-header {
+  margin-bottom: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: var(--line);
+}
+
+.chart-header h2 {
+  margin: 0 0 0.25rem 0;
+  font-family: 'Space Mono', monospace;
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1.2;
+  word-break: break-word;
+}
+
+.chart-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.chart-meta span { display: flex; align-items: center; gap: 0.25rem; }
+.chart-meta strong { color: var(--text); font-weight: 600; }
+
+.chart-links { margin-top: 0.5rem; }
+.chart-links a {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  font-size: 0.75rem;
+}
+.chart-links a:hover { border-bottom-color: var(--accent); }
+
+.chart-notes {
+  margin-top: 0.5rem;
+  font-size: 0.75rem;
+  color: var(--accent);
+  font-style: italic;
+}
+
+/* ===== Chord/lyric rendering ===== */
+.chart-body {
+  font-family: 'Space Mono', 'Roboto Mono', Consolas, Menlo, monospace;
+  font-size: var(--font-size);
+  line-height: 1.55;
+}
+
+.section-label {
+  color: var(--section);
+  font-weight: 700;
+  margin: 1rem 0 0.25rem 0;
+  text-transform: uppercase;
+  font-size: 0.75em;
+  letter-spacing: 0.08em;
+}
+
+.lyric-block { margin-bottom: 0.5rem; }
+
+.chord-line {
+  color: var(--chord);
+  font-weight: 700;
+  min-height: 1.2em;
+  word-break: break-all;
+  overflow-wrap: anywhere;
+}
+
+.lyric-line { color: var(--text); word-break: break-word; }
+
+/* Clickable chord buttons */
 .chord-btn {
-  color: var(--pink);
+  color: var(--chord);
   text-decoration: underline;
   text-decoration-color: rgba(251, 57, 138, 0.35);
-  text-underline-offset: 3px;
+  text-underline-offset: 2px;
+  cursor: pointer;
+  user-select: none;
 }
 .chord-btn:hover { color: var(--acid); text-decoration-color: var(--acid); }
-.section-label { color: var(--acid); font-weight: 950; letter-spacing: 0.1em; text-transform: uppercase; }
-.chart-meta span strong { color: var(--ink); }
-#toast { background: var(--pink); color: var(--ink); }
-.field-group input, #edit-panel textarea { border: var(--line); }
-.fret .nut { stroke: var(--ink); }
-#fretboard-wrap { border: var(--line); }
-.sidebar-header { border-bottom: var(--line); }
-.edit-actions { border-top: var(--line); }
-.search-box { border-bottom: var(--line); }
+
+/* ===== Offcanvas sidebar (setlist) ===== */
+.offcanvas-custom {
+  background: var(--panel);
+  border-right: var(--line);
+  width: 280px;
+  max-width: 85vw;
+}
+
+.offcanvas-header-custom {
+  border-bottom: var(--line);
+  padding: 1rem;
+}
+
+.offcanvas-title-custom {
+  font-family: 'Space Mono', monospace;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+#song-list { padding: 0.5rem; }
+.song-item {
+  padding: 0.625rem 0.75rem;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid transparent;
+  margin-bottom: 0.25rem;
+  transition: all 0.15s ease;
+}
+.song-item:hover { background: var(--panel-hover); }
+.song-item.active {
+  background: var(--accent-dim);
+  border-color: var(--accent);
+}
+
+.song-num {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--muted);
+  width: 24px;
+  flex-shrink: 0;
+}
+
+.song-info { flex: 1; min-width: 0; }
+.song-title { font-weight: 600; font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.song-artist { font-size: 0.7rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.song-key-badge {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.65rem;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--bg);
+  border: var(--line);
+  color: var(--chord);
+  flex-shrink: 0;
+}
+
+.search-box { padding: 0.5rem; border-bottom: var(--line); }
+.search-box input {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
+  border: var(--line);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 0.85rem;
+}
+.search-box input:focus { outline: none; border-color: var(--accent); }
+
+/* ===== Bottom sheet for controls (mobile) ===== */
+.bottom-sheet {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: var(--panel);
+  border-top: var(--line);
+  border-radius: 16px 16px 0 0;
+  box-shadow: 0 -4px 24px rgba(0,0,0,0.15);
+  z-index: 1040;
+  transform: translateY(100%);
+  transition: transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  max-height: 70vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.bottom-sheet.open { transform: translateY(0); }
+.bottom-sheet .sheet-handle {
+  width: 40px; height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  margin: 0.75rem auto 0.5rem auto;
+}
+.bottom-sheet .sheet-content { padding: 0 1rem 1.5rem 1rem; }
+
+/* ===== Audio player (compact, in bottom sheet) ===== */
+.audio-player-compact {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.audio-player-compact audio { width: 100%; height: 36px; }
+.player-controls { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+.player-controls .btn-sm { padding: 0.375rem 0.75rem; font-size: 0.7rem; }
+.player-time { margin-left: auto; font-family: 'Space Mono', monospace; font-size: 0.7rem; color: var(--muted); }
+
+/* ===== Control groups in bottom sheet ===== */
+.control-group { margin-bottom: 1rem; }
+.control-group label { font-size: 0.65rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.375rem; display: block; }
+.control-group .btn-group { gap: 0.375rem; flex-wrap: wrap; }
+.control-group .btn-sm { padding: 0.375rem 0.625rem; font-size: 0.7rem; font-weight: 500; }
+
+/* ===== Key display ===== */
+.key-display {
+  font-family: 'Space Mono', monospace;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--accent-dim);
+  border: var(--line);
+  border-radius: 8px;
+  padding: 0.5rem 1rem;
+  display: inline-block;
+  min-width: 80px;
+  text-align: center;
+}
+
+/* ===== Toast ===== */
+#toast {
+  position: fixed;
+  bottom: 100px;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: var(--success);
+  color: #052e16;
+  font-weight: 700;
+  padding: 0.75rem 1.25rem;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+  font-size: 0.85rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.25s ease;
+  z-index: 1060;
+  text-align: center;
+  max-width: 90vw;
+}
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ===== Fretboard ===== */
+#fretboard-wrap { background: var(--panel); border: var(--line); border-radius: 12px; padding: 1rem; margin-top: 1rem; }
+.fb-tabs { display: flex; gap: 0.5rem; margin-bottom: 0.75rem; border-bottom: var(--line); padding-bottom: 0.5rem; }
+.fb-tab { background: transparent; border: var(--line); color: var(--muted); padding: 0.25rem 0.75rem; border-radius: 6px; cursor: pointer; font-size: 0.75rem; font-weight: 500; }
+.fb-tab.active { color: var(--accent); border-color: var(--accent); background: var(--accent-dim); }
+#fretboard { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: center; }
+.chord-diagram { text-align: center; }
+.chord-name { font-size: 0.8rem; font-weight: 600; margin-bottom: 0.375rem; color: var(--text); }
+svg.fret { display: block; margin: 0 auto; }
+.fret text { font: 600 10px system-ui; fill: var(--muted); }
+.fret .nut { stroke: var(--text); stroke-width: 3; }
+.fret .fretline { stroke: var(--border); stroke-width: 1.5; }
+.fret .string { stroke: var(--border); stroke-width: 1; }
+.fret .dot { fill: var(--accent); }
+.fret .dot.root { fill: var(--section); }
+.fret .open { fill: none; stroke: var(--text); stroke-width: 2; }
+.fret .muted { fill: none; stroke: var(--muted); stroke-width: 2; }
+.fret-label { font: 600 10px system-ui; fill: var(--muted); text-anchor: middle; }
+.fret .dot, .fret .open { cursor: pointer; }
+.fret .dot:hover, .fret .open:hover { filter: brightness(1.25); }
+
+/* ===== Edit panel (full screen on mobile) ===== */
+#edit-panel {
+  display: none;
+  position: fixed;
+  top: 64px; left: 0; right: 0; bottom: 0;
+  background: var(--bg);
+  padding: 1rem;
+  overflow-y: auto;
+  z-index: 1050;
+}
+#edit-panel.open { display: block; }
+
+.edit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 1rem; }
+@media (max-width: 576px) { .edit-grid { grid-template-columns: 1fr; } }
+
+.field-group { display: flex; flex-direction: column; gap: 0.25rem; }
+.field-group.full-width { grid-column: 1 / -1; }
+.field-group label { font-size: 0.65rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.field-group input, #edit-panel textarea {
+  background: var(--bg);
+  color: var(--text);
+  border: var(--line);
+  border-radius: 8px;
+  padding: 0.625rem 0.75rem;
+  font-size: 0.9rem;
+}
+.field-group input:focus, #edit-panel textarea:focus { outline: none; border-color: var(--accent); }
+#edit-panel textarea {
+  width: 100%;
+  font-family: 'Space Mono', Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.6;
+  min-height: 200px;
+  resize: none;
+}
+
+.edit-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: space-between; align-items: center; padding-top: 1rem; border-top: var(--line); margin-top: 0.5rem; }
+.edit-actions .btn-group { gap: 0.5rem; }
+
+/* ===== Desktop adjustments ===== */
+@media (min-width: 768px) {
+  .navbar-custom { padding: 0.75rem 1.5rem; }
+  main { padding-left: 280px; padding-right: 1.5rem; padding-bottom: 2rem; }
+  .chart-container { max-width: 800px; margin: 0 auto; padding: 1.5rem; }
+  .chart-header h2 { font-size: 1.4rem; }
+  .chart-meta { font-size: 0.85rem; }
+  .chart-body { --font-size: 15px; }
+  .bottom-sheet { display: none !important; }
+  
+  /* Show toolbar on desktop */
+  #desktop-toolbar { display: flex !important; }
+  
+  /* Offcanvas not needed on desktop */
+  .offcanvas-custom { display: none; }
+}
+
+@media (max-width: 767.98px) {
+  #desktop-toolbar { display: none !important; }
+  .offcanvas-custom { display: block; }
+}
+
+/* ===== Print Styles ===== */
+@media print {
+  .navbar-custom, .bottom-sheet, #toast, #edit-panel, #fretboard-wrap, .offcanvas-custom { display: none !important; }
+  main { padding-top: 0; padding-bottom: 0; }
+  body { background: #fff !important; color: #000 !important; }
+  .chart-header { border-bottom: 2px solid #000; }
+  .chart-header h2 { font-size: 18pt; color: #000; }
+  .chart-meta { font-size: 10pt; color: #333; }
+  .chart-notes { color: #000; }
+  .section-label { color: #000; text-decoration: underline; margin-top: 10px; }
+  .chord-line { color: #000; font-weight: 800; }
+  .lyric-line { color: #111; }
+  .lyric-block { break-inside: avoid; }
+  .chart-body { font-size: 10.5pt; line-height: 1.32; }
+}
+
+/* ===== Utility overrides ===== */
+.btn { border: var(--line); font-weight: 600; transition: all 0.15s ease; }
+.btn:hover { transform: translateY(-1px); box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: var(--ink); }
+.btn-primary:hover { background: var(--acid); border-color: var(--acid); }
+.btn-outline-accent { color: var(--accent); border-color: var(--accent); }
+.btn-outline-accent:hover { background: var(--accent); color: var(--ink); }
+.btn-danger { border-color: var(--danger); color: var(--danger); }
+.btn-danger:hover { background: var(--danger); color: #fff; }
+
+/* Fix Bootstrap's offcanvas backdrop */
+.offcanvas-backdrop { background: rgba(0,0,0,0.4); }
+
+/* Safe area insets for notched phones */
+@supports (padding: max(0px)) {
+  .navbar-custom { padding-left: max(0.75rem, env(safe-area-inset-left)); padding-right: max(0.75rem, env(safe-area-inset-right)); }
+  .chart-container { padding-left: max(1rem, env(safe-area-inset-left)); padding-right: max(1rem, env(safe-area-inset-right)); padding-bottom: max(1rem, env(safe-area-inset-bottom) + 90px); }
+  .bottom-sheet { padding-bottom: max(1.5rem, env(safe-area-inset-bottom) + 1.5rem); }
+}
 </style>
 </head>
 <body>
 
-<aside id="sidebar">
-  <div class="sidebar-header">
-    <div>
-      <h1>ACOUSTIC BAR SETLIST</h1>
-      <div class="sidebar-sub" id="song-count-label">26 Songs • Standard Tuning</div>
-    </div>
-    <button class="btn primary" onclick="addNewSong()" title="Add a new song">+ Song</button>
+<!-- Navbar -->
+<nav class="navbar navbar-custom d-flex justify-content-between align-items-center">
+  <a class="navbar-brand navbar-brand-custom" href="#">Acoustic Setlist</a>
+  
+  <div class="d-flex align-items-center gap-1">
+    <!-- Key display -->
+    <div class="key-display d-none d-md-inline-block" id="navbar-key">Em</div>
+    
+    <!-- Setlist toggle (mobile) -->
+    <button class="btn btn-sm btn-outline-accent d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#setlistOffcanvas" aria-controls="setlistOffcanvas">
+      ☰ Setlist
+    </button>
+    
+    <!-- Controls toggle (mobile) -->
+    <button class="btn btn-sm btn-outline-accent d-md-none" type="button" id="controls-toggle" aria-expanded="false" aria-controls="controlsSheet">
+      ⋯ Controls
+    </button>
   </div>
-  <div class="search-box">
-    <input type="text" id="search-input" placeholder="Filter song or artist...">
-  </div>
-  <div id="song-list"></div>
-  </div>
-</aside>
+</nav>
 
-<main id="main">
-  <div id="toolbar">
-    <div class="tool-group">
-      <button class="btn" id="menu-toggle" onclick="toggleSidebar()">☰ Setlist</button>
-      <button class="btn" onclick="prevSong()">◀ Prev</button>
-      <button class="btn" onclick="nextSong()">Next ▶</button>
-      <span class="pill">Key: <strong id="display-key">Em</strong></span>
-      <button class="btn" onclick="transpose(-1)">-1</button>
-      <button class="btn" onclick="transpose(1)">+1</button>
-      <button class="btn" onclick="resetTranspose()">0</button>
-    </div>
-    <div class="tool-group" id="tools-right">
-      <button class="btn" onclick="changeFont(-1)">A-</button>
-      <button class="btn" onclick="changeFont(1)">A+</button>
-      <button class="btn" id="scroll-btn" onclick="toggleAutoScroll()">Scroll: Off</button>
-      <button class="btn" id="edit-toggle-btn" onclick="toggleEdit()">Edit Song</button>
-      <button class="btn" onclick="toggleTheme()">Theme</button>
-      <button class="btn primary" onclick="printBook()">Print Book</button>
-    </div>
-    <!-- Mobile: collapsed tools menu -->
-    <div id="tools-menu" class="tools-menu" role="menu" aria-label="Tools">
-      <button class="menu-trigger btn" onclick="toggleToolsMenu()" aria-expanded="false" aria-haspopup="true">⋯ Tools</button>
-      <div class="menu-panel" id="tools-menu-panel" role="menu" hidden>
-        <button class="menu-item" role="menuitem" onclick="changeFont(-1)">A−</button>
-        <button class="menu-item" role="menuitem" onclick="changeFont(1)">A+</button>
-        <button class="menu-item" role="menuitem" onclick="toggleAutoScroll()">Auto-scroll</button>
-        <button class="menu-item" role="menuitem" onclick="toggleTheme()">Toggle theme</button>
-        <button class="menu-item" role="menuitem" onclick="printBook()">Print book</button>
-      </div>
-    </div>
+<!-- Desktop Toolbar (hidden on mobile) -->
+<div id="desktop-toolbar" class="d-none d-md-flex flex-wrap gap-2 align-items-center justify-content-between p-2" style="background: var(--panel); border-bottom: var(--line); position: sticky; top: 64px; z-index: 1020;">
+  <div class="d-flex gap-1 flex-wrap">
+    <button class="btn btn-sm" onclick="prevSong()" title="Previous">◀ Prev</button>
+    <button class="btn btn-sm" onclick="nextSong()" title="Next">Next ▶</button>
+    <span class="d-flex align-items-center px-2">Key:</span>
+    <div class="key-display" id="desktop-key">Em</div>
+    <button class="btn btn-sm" onclick="transpose(-1)" title="Transpose down">-1</button>
+    <button class="btn btn-sm" onclick="transpose(1)" title="Transpose up">+1</button>
+    <button class="btn btn-sm" onclick="resetTranspose()" title="Reset transpose">0</button>
   </div>
+  <div class="d-flex gap-1 flex-wrap ms-auto">
+    <button class="btn btn-sm" onclick="changeFont(-1)" title="Smaller font">A−</button>
+    <button class="btn btn-sm" onclick="changeFont(1)" title="Larger font">A+</button>
+    <button class="btn btn-sm" id="scroll-btn" onclick="toggleAutoScroll()" title="Auto-scroll">Scroll: Off</button>
+    <button class="btn btn-sm" onclick="toggleTheme()" title="Toggle theme">🎨 Theme</button>
+    <button class="btn btn-sm btn-primary" onclick="printBook()" title="Print book">🖨 Print</button>
+    <button class="btn btn-sm" onclick="toggleEdit()" title="Edit song">✎ Edit</button>
+  </div>
+</div>
 
-  <div id="chart-container">
-    <div id="chart-player" class="chart-player">
-        <audio id="chart-audio" controls preload="metadata"></audio>
-        <div class="player-bar">
-          <button class="btn" id="btn-play" title="Play / Pause">▶</button>
-          <button class="btn" id="btn-in" title="Set loop-in point (I key)">In</button>
-          <button class="btn" id="btn-out" title="Set loop-out point (O key)">Out</button>
-          <button class="btn" id="btn-loop" title="Toggle looping between In and Out">Loop: Off</button>
-          <button class="btn" id="btn-clear" title="Clear loop points">Clear</button>
-          <span id="player-time" class="player-time">–:– / –:–</span>
-        </div>
-        <div id="player-hint" class="player-hint"></div>
-      </div>
+<!-- Main Content -->
+<main>
+  <div class="chart-container" id="chart-container">
+    <!-- Chart Header -->
     <div class="chart-header" id="chart-header-view">
       <h2 id="chart-title"></h2>
       <div class="chart-meta">
         <span>Artist: <strong id="chart-artist"></strong></span>
         <span>Tuning: <strong>Standard (E A D G B E)</strong></span>
         <span class="chart-links">
-        <a id="link-lyrics" href="#" target="_blank" rel="noopener">&#x1F4DD; Lyrics</a>
-      </span>
+          <a id="link-lyrics" href="#" target="_blank" rel="noopener">📝 Lyrics</a>
+        </span>
       </div>
       <div class="chart-notes" id="chart-notes"></div>
     </div>
 
+    <!-- Chart Body (song content) -->
     <div id="chart-body" class="chart-body"></div>
 
-    <div id="fretboard-wrap" style="margin-top:14px;">
+    <!-- Fretboard -->
+    <div id="fretboard-wrap" style="margin-top:1rem;">
       <div class="fb-tabs">
         <button class="fb-tab active" onclick="setFbMode('chords')">Chord shapes</button>
         <button class="fb-tab" onclick="setFbMode('scale')">Key scale</button>
       </div>
       <div id="fretboard"></div>
-      <div id="fret-hint" style="font-size:0.75rem;color:var(--muted);margin-top:6px;"></div>
-    </div>
-    <div id="edit-panel">
-      <div class="edit-grid">
-        <div class="field-group">
-          <label for="edit-title">Song Title</label>
-          <input type="text" id="edit-title" placeholder="Song title">
-        </div>
-        <div class="field-group">
-          <label for="edit-artist">Artist</label>
-          <input type="text" id="edit-artist" placeholder="Artist name">
-        </div>
-        <div class="field-group">
-          <label for="edit-key">Default Key</label>
-          <input type="text" id="edit-key" placeholder="e.g. G, Em, C, Am">
-        </div>
-        <div class="field-group">
-          <label for="edit-tempo">Tempo / Feel</label>
-          <input type="text" id="edit-tempo" placeholder="e.g. 135 BPM — Driving Strum">
-        </div>
-      </div>
-      <div class="field-group" style="margin-bottom:12px;">
-        <label for="edit-notes">Stage Notes / Intro Cue</label>
-        <input type="text" id="edit-notes" placeholder="e.g. Palm mute verse, big open chorus">
-      </div>
-      <div class="field-group stretch">
-        <label for="edit-textarea">Lyrics & Chords (ChordPro format: put chords in brackets like [Am]Lyrics)</label>
-        <textarea id="edit-textarea"></textarea>
-      </div>
-      <div class="edit-actions">
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn primary" onclick="saveEdit()">Save Changes</button>
-          <button class="btn" onclick="toggleEdit()">Cancel</button>
-        </div>
-        <button class="btn danger" onclick="deleteCurrentSong()">Delete Song</button>
-      </div>
+      <div id="fret-hint" style="font-size:0.7rem;color:var(--muted);margin-top:0.5rem;"></div>
     </div>
   </div>
 </main>
 
-<div id="print-book"></div>
+<!-- Edit Panel (full-screen overlay on mobile) -->
+<div id="edit-panel" class="edit-panel">
+  <div class="edit-grid">
+    <div class="field-group">
+      <label for="edit-title">Song Title</label>
+      <input type="text" id="edit-title" placeholder="Song title">
+    </div>
+    <div class="field-group">
+      <label for="edit-artist">Artist</label>
+      <input type="text" id="edit-artist" placeholder="Artist name">
+    </div>
+    <div class="field-group">
+      <label for="edit-key">Default Key</label>
+      <input type="text" id="edit-key" placeholder="e.g. G, Em, C, Am">
+    </div>
+    <div class="field-group">
+      <label for="edit-tempo">Tempo / Feel</label>
+      <input type="text" id="edit-tempo" placeholder="e.g. 135 BPM — Driving Strum">
+    </div>
+  </div>
+  <div class="field-group full-width" style="margin-bottom:1rem;">
+    <label for="edit-notes">Stage Notes / Intro Cue</label>
+    <input type="text" id="edit-notes" placeholder="e.g. Palm mute verse, big open chorus">
+  </div>
+  <div class="field-group full-width">
+    <label for="edit-textarea">Lyrics &amp; Chords (ChordPro: chords in brackets like [Am]Lyrics)</label>
+    <textarea id="edit-textarea"></textarea>
+  </div>
+  <div class="edit-actions">
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="saveEdit()">Save Changes</button>
+      <button class="btn" onclick="toggleEdit()">Cancel</button>
+    </div>
+    <button class="btn btn-danger" onclick="deleteCurrentSong()">Delete Song</button>
+  </div>
+</div>
+
+<!-- Offcanvas Sidebar (Setlist) -->
+<div class="offcanvas offcanvas-start offcanvas-custom" tabindex="-1" id="setlistOffcanvas" aria-labelledby="setlistOffcanvasLabel">
+  <div class="offcanvas-header offcanvas-header-custom d-flex justify-content-between align-items-center">
+    <h5 class="offcanvas-title offcanvas-title-custom" id="setlistOffcanvasLabel">Setlist</h5>
+    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close" style="filter: invert(1);"></button>
+  </div>
+  <div class="offcanvas-body p-0">
+    <div class="search-box">
+      <input type="text" id="search-input" placeholder="Filter song or artist...">
+    </div>
+    <div id="song-list"></div>
+  </div>
+</div>
+
+<!-- Bottom Sheet (Controls + Player) -->
+<div class="bottom-sheet" id="controlsSheet" role="dialog" aria-label="Playback controls">
+  <div class="sheet-handle"></div>
+  <div class="sheet-content">
+    <!-- Audio Player -->
+    <div class="audio-player-compact" id="audio-player-wrap" style="display: none;">
+      <audio id="chart-audio" controls preload="metadata"></audio>
+      <div class="player-controls">
+        <button class="btn btn-sm btn-primary" id="btn-play" title="Play / Pause">▶</button>
+        <button class="btn btn-sm" id="btn-in" title="Set loop in">In</button>
+        <button class="btn btn-sm" id="btn-out" title="Set loop out">Out</button>
+        <button class="btn btn-sm" id="btn-loop" title="Toggle loop">Loop: Off</button>
+        <button class="btn btn-sm" id="btn-clear" title="Clear loop">Clear</button>
+        <span id="player-time" class="player-time">–:– / –:–</span>
+      </div>
+      <div id="player-hint" style="font-size:0.65rem;color:var(--muted);"></div>
+    </div>
+
+    <!-- Navigation & Key -->
+    <div class="control-group">
+      <label>Navigation &amp; Key</label>
+      <div class="btn-group d-flex flex-wrap" role="group">
+        <button class="btn btn-sm btn-outline-accent" onclick="prevSong()">◀ Prev</button>
+        <button class="btn btn-sm btn-outline-accent" onclick="nextSong()">Next ▶</button>
+        <span class="key-display d-flex align-items-center justify-content-center" id="sheet-key" style="min-width: 70px;">Em</span>
+        <button class="btn btn-sm btn-outline-accent" onclick="transpose(-1)" title="Transpose down">-1</button>
+        <button class="btn btn-sm btn-outline-accent" onclick="transpose(1)" title="Transpose up">+1</button>
+        <button class="btn btn-sm btn-outline-accent" onclick="resetTranspose()" title="Reset">0</button>
+      </div>
+    </div>
+
+    <!-- Loop Controls -->
+    <div class="control-group">
+      <label>Loop Points</label>
+      <div class="btn-group d-flex flex-wrap" role="group">
+        <button class="btn btn-sm btn-outline-accent" id="btn-in-sheet" onclick="setLoopPoint('in')" title="Set loop in">In</button>
+        <button class="btn btn-sm btn-outline-accent" id="btn-out-sheet" onclick="setLoopPoint('out')" title="Set loop out">Out</button>
+        <button class="btn btn-sm btn-outline-accent" id="btn-loop-sheet" onclick="toggleLoop()" title="Toggle loop">Loop: Off</button>
+        <button class="btn btn-sm btn-outline-accent" id="btn-clear-sheet" onclick="clearLoop()" title="Clear loop">Clear</button>
+      </div>
+    </div>
+
+    <!-- Font & View -->
+    <div class="control-group">
+      <label>Font &amp; View</label>
+      <div class="btn-group d-flex flex-wrap" role="group">
+        <button class="btn btn-sm btn-outline-accent" onclick="changeFont(-1)">A−</button>
+        <button class="btn btn-sm btn-outline-accent" onclick="changeFont(1)">A+</button>
+        <button class="btn btn-sm btn-outline-accent" id="scroll-btn-sheet" onclick="toggleAutoScroll()">Scroll: Off</button>
+        <button class="btn btn-sm btn-outline-accent" onclick="toggleTheme()">Theme</button>
+        <button class="btn btn-sm btn-outline-accent" onclick="printBook()">Print</button>
+      </div>
+    </div>
+
+    <!-- Edit & Admin -->
+    <div class="control-group">
+      <label>Editing</label>
+      <div class="btn-group d-flex flex-wrap" role="group">
+        <button class="btn btn-sm btn-outline-accent" onclick="toggleEdit()">✎ Edit Song</button>
+        <button class="btn btn-sm btn-outline-accent" onclick="addNewSong()">+ Add Song</button>
+        <button class="btn btn-sm btn-outline-accent" onclick="resetAllToDefault()">↺ Reset</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
 <div id="toast">Copied to clipboard!</div>
 
+<!-- Scripts -->
 <script src="songs.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+
 <script>
-// songbook build: 20261216-alt-chords-fixed
-// songs.js (DEFAULT_SONGS) is the source of truth on load.
-// localStorage is only a write-back convenience mirror on save — it never overwrites the file on load.
+// ===== State =====
 let songs = JSON.parse(JSON.stringify(DEFAULT_SONGS));
 let currentIndex = 0;
 let transposeMap = {}; // songId -> semitones
 let loop = { in: null, out: null, enabled: false };
-let fontSize = 16;
+let fontSize = 14;
 let scrollInterval = null;
 
-/* ---------- Browser audio (Web Audio API, no external files) ---------- */
-let audioCtx = null;
-function startAudio(){
-  if(!audioCtx){ audioCtx = new (window.AudioContext||window.webkitAudioContext)(); }
-  if(audioCtx.state==='suspended') audioCtx.resume();
-  return audioCtx;
-}
-const openMidi = [40,45,50,55,59,64]; // E2 A2 D3 G3 B3 E4 (low to high)
-function midiFreq(m){ return 440 * Math.pow(2, (m-69)/12); }
-function playNote(midi, when){
-  const ctx = startAudio();
-  const t = when === undefined ? ctx.currentTime : when;
-  const f = midiFreq(midi);
+// ===== Bootstrap components =====
+let setlistOffcanvas = null;
+let controlsSheet = null;
 
-  // Warm low-pass filter (guitar body resonance)
-  const filter = ctx.createBiquadFilter();
-  filter.type = 'lowpass';
-  filter.frequency.setValueAtTime(1100, t);
-  filter.Q.setValueAtTime(1, t);
+document.addEventListener('DOMContentLoaded', () => {
+  setlistOffcanvas = new bootstrap.Offcanvas(document.getElementById('setlistOffcanvas'));
+  controlsSheet = document.getElementById('controlsSheet');
+  
+  // Close sheet on outside click
+  document.addEventListener('click', (e) => {
+    if (controlsSheet.classList.contains('open') && 
+        !controlsSheet.contains(e.target) && 
+        !document.getElementById('controls-toggle').contains(e.target)) {
+      closeControlsSheet();
+    }
+  });
+  
+  renderCurrentSong();
+});
 
-  // Envelope: quick attack, sustain plateau, slow release (~1.5s total)
-  const gain = ctx.createGain();
-  gain.gain.setValueAtTime(0, t);
-  gain.gain.linearRampToValueAtTime(0.16, t + 0.03);
-  gain.gain.linearRampToValueAtTime(0.08, t + 0.2);
-  gain.gain.linearRampToValueAtTime(0.0001, t + 1.6);
-
-  // Fundamental + slight detune duplicate for chorus width
-  const osc1 = ctx.createOscillator();
-  osc1.type = 'sawtooth';
-  osc1.frequency.setValueAtTime(f, t);
-  osc1.detune.setValueAtTime(-3, t);
-
-  const osc2 = ctx.createOscillator();
-  osc2.type = 'sawtooth';
-  osc2.frequency.setValueAtTime(f, t);
-  osc2.detune.setValueAtTime(4, t);
-
-  // Octave-up sine for body/sparkle
-  const osc3 = ctx.createOscillator();
-  osc3.type = 'sine';
-  osc3.frequency.setValueAtTime(f * 2, t);
-
-  osc1.connect(filter);
-  osc2.connect(filter);
-  osc3.connect(gain);
-  filter.connect(gain);
-  gain.connect(ctx.destination);
-
-  const dur = 1.75;
-  osc1.start(t); osc1.stop(t + dur);
-  osc2.start(t); osc2.stop(t + dur);
-  osc3.start(t); osc3.stop(t + dur);
-}
-function chordRootMidi(name){
-  const m = name.match(/^([A-G])(#?)/);
-  if(!m) return null;
-  const idx = chromatic.indexOf(m[1]) + (m[2]?1:0);
-  return 40 + ((idx - 4 + 12) % 12);
-}
-function playChord(name){
-  startAudio();
-  const sh = shapeFor(name);
-  const ctx = startAudio();
-  const base = ctx.currentTime;
-  if(sh){
-    sh.forEach((f, s)=>{
-      if(f===null || f===undefined) return;
-      playNote(openMidi[s] + f, base + s*0.035);
-    });
-  } else {
-    const r = chordRootMidi(name);
-    if(r !== null) playNote(r, base);
-    else showToast('No shape for '+name);
-  }
-}
-function playFretNote(s, f){
-  playNote(openMidi[s] + f);
+// ===== Sheet helpers =====
+function openControlsSheet() {
+  controlsSheet.classList.add('open');
+  document.getElementById('controls-toggle').setAttribute('aria-expanded', 'true');
 }
 
+function closeControlsSheet() {
+  controlsSheet.classList.remove('open');
+  document.getElementById('controls-toggle').setAttribute('aria-expanded', 'false');
+}
 
-const NOTES_SHARP = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
-const NOTES_FLAT  = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
+function toggleControlsSheet() {
+  if (controlsSheet.classList.contains('open')) closeControlsSheet();
+  else openControlsSheet();
+}
 
-const CHORD_RE = /^[A-G](#|b)?(maj7?|m(?:aj7?)?|sus[24]?|add\d?|[79]|11|13|dim|aug)?(\([^)]*\))?(\/[A-G](#|b)?)?$/i;
-
+// ===== Toast =====
 function showToast(msg) {
   const toast = document.getElementById('toast');
   toast.textContent = msg;
@@ -902,6 +725,7 @@ function showToast(msg) {
   setTimeout(() => toast.classList.remove('show'), 2800);
 }
 
+// ===== Persistence =====
 function persistSongs() {
   const text = 'const DEFAULT_SONGS = ' + JSON.stringify(songs, null, 2) + ';\n';
   const blob = new Blob([text], { type: 'text/javascript' });
@@ -918,28 +742,24 @@ function persistSongs() {
     showToast('songs.js downloaded — replace the repo file to keep edits.');
   }
 
-  // Native "Save As" picker so you choose the folder/filename (Chrome/Edge).
   if (window.showSaveFilePicker) {
     window.showSaveFilePicker({
       suggestedName: 'songs.js',
-      types: [{
-        description: 'JavaScript file',
-        accept: { 'application/javascript': ['.js'] },
-      }],
+      types: [{ description: 'JavaScript file', accept: { 'application/javascript': ['.js'] } }],
     }).then(handle => handle.createWritable())
       .then(writable => writable.write(blob).then(() => writable.close()))
       .then(() => showToast('songs.js saved to the location you picked.'))
-      .catch(err => {
-        if (err.name === 'AbortError') showToast('Save cancelled.');
-        else downloadFallback();
-      });
+      .catch(err => { if (err.name === 'AbortError') showToast('Save cancelled.'); else downloadFallback(); });
   } else {
     downloadFallback();
   }
-
-  // Mirror to localStorage so edits survive a refresh before the file is replaced.
   try { localStorage.setItem('acoustic-songs', JSON.stringify(songs)); } catch (e) {}
 }
+
+// ===== Transpose =====
+const NOTES_SHARP = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+const NOTES_FLAT  = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
+const CHORD_RE = /^[A-G](#|b)?(maj7?|m(?:aj7?)?|sus[24]?|add\d?|[79]|11|13|dim|aug)?(\([^)]*\))?(\/[A-G](#|b)?)?$/i;
 
 function transposeChord(chord, semitones) {
   if (!semitones) return chord;
@@ -961,10 +781,10 @@ function transposeChord(chord, semitones) {
   });
 }
 
+// ===== ChordPro rendering =====
 function renderChordPro(rawText, semitones) {
   const lines = (rawText || '').split('\n');
   let html = '';
-  // Mode detect: if any non-section, non-blank line contains '[', use inline bracket mode.
   const useInline = lines.some(l => {
     const t = l.trim();
     return t && !t.match(/^\{section:/i) && l.includes('[');
@@ -973,13 +793,11 @@ function renderChordPro(rawText, semitones) {
     for (let line of lines) {
       const trimmed = line.trim();
       if (!trimmed) continue;
-      const secMatch = trimmed.match(/^\{section:\s*(.+?)}\s*$/i);
+      const secMatch = trimmed.match(/^\{section:\s*(.+?)\}\s*$/i);
       if (secMatch) {
         html += `<div class="section-label">${escapeHtml(secMatch[1])}</div>`;
         continue;
       }
-      // Bare chord line (no brackets): "Em  C  D  G" -> clickable chords
-      // Preserve original spacing for alignment with lyrics above/below
       if (!line.includes('[')) {
         const trimmed = line.trimStart();
         const leading = line.slice(0, line.length - trimmed.length);
@@ -1027,7 +845,6 @@ function renderChordPro(rawText, semitones) {
     return html;
   }
 
-  /* ---------- Alternating line mode: chord line, lyric line, chord line, ... ---------- */
   let expectChords = true;
   for (let line of lines) {
     const trimmed = line.trim();
@@ -1035,7 +852,7 @@ function renderChordPro(rawText, semitones) {
       html += `<div class="lyric-block"><div style="height:8px;"></div></div>`;
       continue;
     }
-    const secMatch = trimmed.match(/^\{section:\s*(.+?)}\s*$/i);
+    const secMatch = trimmed.match(/^\{section:\s*(.+?)\}\s*$/i);
     if (secMatch) {
       html += `<div class="section-label">${escapeHtml(secMatch[1])}</div>`;
       continue;
@@ -1051,10 +868,10 @@ function renderChordPro(rawText, semitones) {
         }
         return escapeHtml(part);
       }).join('');
-      html += `<div class="lyric-block"><div class="chord-line-alt">${chordHtml}</div></div>`;
+      html += `<div class="lyric-block"><div class="chord-line">${chordHtml}</div></div>`;
       expectChords = false;
     } else {
-      html += `<div class="lyric-block"><div class="lyric-line-alt">${escapeHtml(line)}</div></div>`;
+      html += `<div class="lyric-block"><div class="lyric-line">${escapeHtml(line)}</div></div>`;
       expectChords = true;
     }
   }
@@ -1065,15 +882,13 @@ function escapeHtml(str) {
   return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
+// ===== Render sidebar (setlist) =====
 function renderSidebar() {
   const filter = document.getElementById('search-input').value.toLowerCase();
   const listEl = document.getElementById('song-list');
-  document.getElementById('song-count-label').textContent = `${songs.length} Songs • Standard Tuning`;
   listEl.innerHTML = '';
   songs.forEach((song, idx) => {
-    if (filter && !song.title.toLowerCase().includes(filter) && !song.artist.toLowerCase().includes(filter)) {
-      return;
-    }
+    if (filter && !song.title.toLowerCase().includes(filter) && !song.artist.toLowerCase().includes(filter)) return;
     const semi = transposeMap[song.id] || 0;
     const activeKey = transposeChord(song.key || 'G', semi);
     const div = document.createElement('div');
@@ -1086,29 +901,27 @@ function renderSidebar() {
         <div class="song-artist">${escapeHtml(song.artist)}</div>
       </div>
       <span class="song-key-badge">${escapeHtml(activeKey)}</span>
-      <div class="reorder-btns">
-        <button title="Move up" onclick="event.stopPropagation(); moveSong(${idx}, -1)">▲</button>
-        <button title="Move down" onclick="event.stopPropagation(); moveSong(${idx}, 1)">▼</button>
-      </div>
     `;
     listEl.appendChild(div);
   });
 }
 
+// ===== Render current song =====
 function renderCurrentSong() {
   if (!songs.length) {
     document.getElementById('chart-title').textContent = 'No songs in setlist';
     document.getElementById('chart-artist').textContent = '';
-    document.getElementById('chart-tempo').textContent = '';
-    document.getElementById('chart-notes').textContent = 'Click "+ Song" in the sidebar to add one.';
+    document.getElementById('chart-notes').textContent = 'Click "+ Add Song" in the controls to add one.';
     document.getElementById('chart-body').innerHTML = '';
     renderSidebar();
+    updateKeyDisplays();
     return;
   }
   if (currentIndex >= songs.length) currentIndex = songs.length - 1;
   const song = songs[currentIndex];
   const semi = transposeMap[song.id] || 0;
   const activeKey = transposeChord(song.key || 'G', semi);
+
   document.getElementById('chart-title').textContent = `${currentIndex + 1}. ${song.title}`;
   document.getElementById('chart-artist').textContent = song.artist;
   document.getElementById('chart-notes').textContent = song.notes || '';
@@ -1117,8 +930,9 @@ function renderCurrentSong() {
   document.getElementById('link-lyrics').style.display = l.lyrics ? 'inline-block' : 'none';
   document.querySelector('.chart-links').style.display = l.lyrics ? 'inline-flex' : 'none';
 
+  // Audio player
   const audio = document.getElementById('chart-audio');
-  const player = document.getElementById('chart-player');
+  const playerWrap = document.getElementById('audio-player-wrap');
   const hint = document.getElementById('player-hint');
   const btnPlay = document.getElementById('btn-play');
   const btnIn = document.getElementById('btn-in');
@@ -1126,15 +940,22 @@ function renderCurrentSong() {
   const btnLoop = document.getElementById('btn-loop');
   const btnClear = document.getElementById('btn-clear');
 
+  // Sheet duplicates
+  const btnInSheet = document.getElementById('btn-in-sheet');
+  const btnOutSheet = document.getElementById('btn-out-sheet');
+  const btnLoopSheet = document.getElementById('btn-loop-sheet');
+  const btnClearSheet = document.getElementById('btn-clear-sheet');
+
   audio.pause();
   loop.in = null; loop.out = null; loop.enabled = false;
   updateLoopButtons();
 
   if (song.audioSrc) {
     audio.src = song.audioSrc;
-    player.style.display = 'block';
+    playerWrap.style.display = 'block';
     btnPlay.disabled = false; btnIn.disabled = false; btnOut.disabled = false;
     btnLoop.disabled = false; btnClear.disabled = false;
+    if (btnInSheet) { btnInSheet.disabled = false; btnOutSheet.disabled = false; btnLoopSheet.disabled = false; btnClearSheet.disabled = false; }
     hint.textContent = '';
     if (song.loop) {
       loop.in = song.loop.in ?? null;
@@ -1144,12 +965,14 @@ function renderCurrentSong() {
     }
   } else {
     audio.src = '';
-    player.style.display = 'block';
+    playerWrap.style.display = 'none';
     btnPlay.disabled = true; btnIn.disabled = true; btnOut.disabled = true;
     btnLoop.disabled = true; btnClear.disabled = true;
+    if (btnInSheet) { btnInSheet.disabled = true; btnOutSheet.disabled = true; btnLoopSheet.disabled = true; btnClearSheet.disabled = true; }
     hint.textContent = 'No audio set for this song — add an audioSrc URL to the song in songs.js.';
   }
-  document.getElementById('display-key').textContent = activeKey + (semi ? ` (${semi > 0 ? '+' + semi : semi})` : '');
+
+  updateKeyDisplays(activeKey, semi);
   document.getElementById('chart-body').innerHTML = renderChordPro(song.chordpro, semi);
 
   // Populate edit inputs
@@ -1165,6 +988,15 @@ function renderCurrentSong() {
   renderFretboard();
 }
 
+function updateKeyDisplays(activeKey, semi) {
+  const displays = ['navbar-key', 'desktop-key', 'sheet-key'];
+  displays.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = activeKey + (semi ? ` (${semi > 0 ? '+' + semi : semi})` : '');
+  });
+}
+
+// ===== Audio player events =====
 const playerTime = document.getElementById('player-time');
 function fmtTime(t) {
   if (t === null || t !== t || !isFinite(t) || t < 0) return '–:–';
@@ -1176,12 +1008,21 @@ function updatePlayerTime() {
   const audio = document.getElementById('chart-audio');
   playerTime.textContent = fmtTime(audio.currentTime) + ' / ' + fmtTime(audio.duration);
 }
+
 function updateLoopButtons() {
-  document.getElementById('btn-in').textContent = 'In' + (loop.in !== null ? ' ' + fmtTime(loop.in) : '');
-  document.getElementById('btn-out').textContent = 'Out' + (loop.out !== null ? ' ' + fmtTime(loop.out) : '');
-  document.getElementById('btn-loop').textContent = 'Loop: ' + (loop.enabled ? 'On' : 'Off');
-  document.getElementById('btn-loop').classList.toggle('active', loop.enabled);
+  const btns = ['btn-in', 'btn-out', 'btn-loop', 'btn-clear', 'btn-in-sheet', 'btn-out-sheet', 'btn-loop-sheet', 'btn-clear-sheet'];
+  btns.forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (id.includes('in')) el.textContent = 'In' + (loop.in !== null ? ' ' + fmtTime(loop.in) : '');
+    else if (id.includes('out')) el.textContent = 'Out' + (loop.out !== null ? ' ' + fmtTime(loop.out) : '');
+    else if (id.includes('loop')) {
+      el.textContent = 'Loop: ' + (loop.enabled ? 'On' : 'Off');
+      el.classList.toggle('active', loop.enabled);
+    } else if (id.includes('clear')) el.textContent = 'Clear';
+  });
 }
+
 function setLoopPoint(which) {
   const audio = document.getElementById('chart-audio');
   if (audio.src === '') return;
@@ -1192,24 +1033,26 @@ function setLoopPoint(which) {
   updateLoopButtons();
   showToast('Loop ' + which + ' set at ' + fmtTime(loop[which]));
 }
-document.getElementById('btn-play').addEventListener('click', () => {
-  const audio = document.getElementById('chart-audio');
-  if (audio.paused) audio.play(); else audio.pause();
-});
-document.getElementById('btn-in').addEventListener('click', () => setLoopPoint('in'));
-document.getElementById('btn-out').addEventListener('click', () => setLoopPoint('out'));
-document.getElementById('btn-loop').addEventListener('click', () => {
+
+function toggleLoop() {
   loop.enabled = !loop.enabled;
   const song = songs[currentIndex];
   if (song) song.loop = { in: loop.in, out: loop.out, enabled: loop.enabled };
   updateLoopButtons();
-});
-document.getElementById('btn-clear').addEventListener('click', () => {
+}
+
+function clearLoop() {
   loop.in = null; loop.out = null; loop.enabled = false;
   const song = songs[currentIndex];
   if (song) song.loop = null;
   updateLoopButtons();
+}
+
+document.getElementById('btn-play').addEventListener('click', () => {
+  const audio = document.getElementById('chart-audio');
+  if (audio.paused) audio.play(); else audio.pause();
 });
+
 document.getElementById('chart-audio').addEventListener('timeupdate', () => {
   const audio = document.getElementById('chart-audio');
   updatePlayerTime();
@@ -1218,17 +1061,14 @@ document.getElementById('chart-audio').addEventListener('timeupdate', () => {
   }
 });
 
+// ===== Edit mode =====
 function setEditMode(open) {
   const panel = document.getElementById('edit-panel');
   const body = document.getElementById('chart-body');
   const header = document.getElementById('chart-header-view');
   const btn = document.getElementById('edit-toggle-btn');
-  const editActions = document.querySelector('.edit-actions');
-  panel.style.display = open ? 'flex' : 'none';
+  panel.classList.toggle('open', open);
   body.style.display = open ? 'none' : 'block';
-  editActions.style.display = open ? 'flex' : 'none';
-  // Keep the audio player (fixed header) visible even while editing — only hide
-  // the title/meta/notes portion of the header.
   if (open) {
     header.style.display = 'block';
     document.getElementById('chart-title').style.display = 'none';
@@ -1239,11 +1079,12 @@ function setEditMode(open) {
     document.querySelector('.chart-meta').style.display = 'block';
     document.getElementById('chart-notes').style.display = 'block';
   }
-  btn.textContent = open ? 'Close Editor' : 'Edit Song';
+  if (btn) btn.textContent = open ? 'Close Editor' : 'Edit Song';
+  if (open) closeControlsSheet();
 }
 
 function toggleEdit() {
-  const isOpen = document.getElementById('edit-panel').style.display === 'flex';
+  const isOpen = document.getElementById('edit-panel').classList.contains('open');
   setEditMode(!isOpen);
 }
 
@@ -1278,7 +1119,7 @@ function addNewSong() {
   persistSongs();
   renderCurrentSong();
   setEditMode(true);
-  document.getElementById('sidebar').classList.remove('open');
+  if (setlistOffcanvas) setlistOffcanvas.hide();
 }
 
 function deleteCurrentSong() {
@@ -1302,11 +1143,12 @@ function resetAllToDefault() {
   showToast('Reset to GitHub file defaults');
 }
 
+// ===== Navigation =====
 function selectSong(idx) {
   currentIndex = idx;
   setEditMode(false);
   renderCurrentSong();
-  document.getElementById('sidebar').classList.remove('open');
+  if (setlistOffcanvas) setlistOffcanvas.hide();
 }
 
 function prevSong() {
@@ -1319,18 +1161,7 @@ function nextSong() {
   selectSong((currentIndex + 1) % songs.length);
 }
 
-function moveSong(idx, dir) {
-  const target = idx + dir;
-  if (target < 0 || target >= songs.length) return;
-  const currentSongId = songs[currentIndex].id;
-  const temp = songs[idx];
-  songs[idx] = songs[target];
-  songs[target] = temp;
-  currentIndex = songs.findIndex(s => s.id === currentSongId);
-  persistSongs();
-  renderCurrentSong();
-}
-
+// ===== Transpose =====
 function transpose(delta) {
   if (!songs.length) return;
   const id = songs[currentIndex].id;
@@ -1345,113 +1176,38 @@ function resetTranspose() {
   renderCurrentSong();
 }
 
+// ===== Font =====
 function changeFont(delta) {
-  fontSize = Math.max(12, Math.min(26, fontSize + delta));
+  fontSize = Math.max(10, Math.min(24, fontSize + delta));
   document.documentElement.style.setProperty('--font-size', fontSize + 'px');
 }
 
+// ===== Auto-scroll =====
 function toggleAutoScroll() {
   const btn = document.getElementById('scroll-btn');
+  const btnSheet = document.getElementById('scroll-btn-sheet');
   if (scrollInterval) {
     clearInterval(scrollInterval);
     scrollInterval = null;
-    btn.textContent = 'Scroll: Off';
+    if (btn) btn.textContent = 'Scroll: Off';
+    if (btnSheet) btnSheet.textContent = 'Scroll: Off';
   } else {
-    btn.textContent = 'Scroll: On';
     scrollInterval = setInterval(() => {
       document.getElementById('chart-container').scrollBy(0, 1);
     }, 120);
+    if (btn) btn.textContent = 'Scroll: On';
+    if (btnSheet) btnSheet.textContent = 'Scroll: On';
   }
 }
 
+// ===== Theme =====
 function toggleTheme() {
   document.body.classList.toggle('light-mode');
 }
 
-function toggleSidebar() {
-  document.getElementById('sidebar').classList.toggle('open');
-}
-
-function toggleToolsMenu() {
-  const panel = document.getElementById('tools-menu-panel');
-  const trigger = document.querySelector('.menu-trigger');
-  const hidden = panel.hasAttribute('hidden');
-  if (hidden) {
-    panel.removeAttribute('hidden');
-    trigger.setAttribute('aria-expanded', 'true');
-    // Close on outside click
-    setTimeout(() => {
-      document.addEventListener('click', closeToolsMenu, { once: true });
-    }, 0);
-  } else {
-    panel.setAttribute('hidden', '');
-    trigger.setAttribute('aria-expanded', 'false');
-  }
-}
-
-function closeToolsMenu(e) {
-  const panel = document.getElementById('tools-menu-panel');
-  const trigger = document.querySelector('.menu-trigger');
-  const menu = document.getElementById('tools-menu');
-  if (!menu.contains(e.target)) {
-    panel.setAttribute('hidden', '');
-    trigger.setAttribute('aria-expanded', 'false');
-  }
-}
-
-function printBook() {
-  const book = document.getElementById('print-book');
-  book.innerHTML = songs.map((song, idx) => {
-    const semi = transposeMap[song.id] || 0;
-    const activeKey = transposeChord(song.key || 'G', semi);
-    return `
-      <div class="print-page">
-        <div class="print-header">
-          <h2>${idx + 1}. ${escapeHtml(song.title)} — ${escapeHtml(song.artist)}</h2>
-          <span><strong>Key: ${escapeHtml(activeKey)}</strong> • Standard Tuning</span>
-        </div>
-        <div class="print-meta">${escapeHtml(song.tempo || '')} ${song.notes ? ' | ' + escapeHtml(song.notes) : ''}</div>
-        <div class="print-columns">
-          ${renderChordPro(song.chordpro, semi)}
-        </div>
-      </div>
-    `;
-  }).join('');
-  window.print();
-}
-
-document.getElementById('search-input').addEventListener('input', renderSidebar);
-
-// Tab inserts a literal tab character in the song editor instead of moving focus.
-// Shift+Tab still leaves the field; newlines are entered literally as usual.
-document.getElementById('edit-textarea').addEventListener('keydown', (e) => {
-  if (e.key === 'Tab' && !e.shiftKey) {
-    e.preventDefault();
-    const ta = e.target;
-    const start = ta.selectionStart;
-    const end = ta.selectionEnd;
-    ta.value = ta.value.slice(0, start) + '\t' + ta.value.slice(end);
-    ta.selectionStart = start + 1;
-    ta.selectionEnd = start + 1;
-  }
-});
-
-document.addEventListener('keydown', (e) => {
-  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
-  if (e.key === 'ArrowRight') nextSong();
-  if (e.key === 'ArrowLeft') prevSong();
-  const audio = document.getElementById('chart-audio');
-  if (e.key === ' ' && audio.src) {
-    e.preventDefault();
-    if (audio.paused) audio.play(); else audio.pause();
-  }
-  if (audio.src && (e.key === 'i' || e.key === 'I')) setLoopPoint('in');
-  if (audio.src && (e.key === 'o' || e.key === 'O')) setLoopPoint('out');
-});
-
-/* ---------- Fretboard / neckboard ---------- */
+// ===== Fretboard =====
 const chromatic = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
-const openIdx = [4,9,2,7,11,4]; // low E A D G B e
+const openIdx = [4,9,2,7,11,4];
 const shapeDB = {
   C:[null,3,2,0,1,0], G:[3,2,0,0,0,3], Am:[null,0,2,2,1,0], Em:[0,2,2,0,0,0],
   D:[null,null,0,2,3,2], F:[1,3,3,2,1,1], Fmaj7:[null,null,3,2,1,0], Bb:[null,1,3,3,3,1],
@@ -1465,54 +1221,31 @@ const majorSet = new Set([0,2,4,5,7,9,11]);
 const minorSet = new Set([0,2,3,5,7,8,10]);
 let fbMode = 'chords';
 
-function toggleFretboard(){
-  const w = document.getElementById('fretboard-wrap');
-  w.style.display = (w.style.display === 'none') ? 'block' : 'none';
-  if (w.style.display === 'block') renderFretboard();
-}
 function setFbMode(m){
   fbMode = m;
-  document.querySelectorAll('.fb-tab').forEach(b=>b.classList.toggle('active', m === 'chords' ? b.textContent.toLowerCase().includes('chord') : b.textContent.toLowerCase().includes('scale')));
+  document.querySelectorAll('.fb-tab').forEach(b=>b.classList.toggle('active', 
+    m === 'chords' ? b.textContent.toLowerCase().includes('chord') : b.textContent.toLowerCase().includes('scale')));
   renderFretboard();
 }
 
-function noteIdx(name){
-  const m = name.match(/^([A-G])(#?)/);
-  if(!m) return null;
-  let base = chromatic.indexOf(m[1]);
-  if(base===-1) return null;
-  return (base + (m[2]?'#':'' ? 1 : 0)) % 12; // handled by index already; '#' variants are separate entries
-}
-function parseKey(key){
-  const m = String(key||'').trim().match(/^([A-G](?:#|b)?)(m)?/);
-  if(!m) return {root:0, minor:false};
-  const noteName = m[1];
-  const rootMap = {
-    'C':0, 'C#':1, 'Db':1, 'D':2, 'D#':3, 'Eb':3, 'E':4, 'F':5,
-    'F#':6, 'Gb':6, 'G':7, 'G#':8, 'Ab':8, 'A':9, 'A#':10, 'Bb':10, 'B':11
-  };
-  const root = rootMap[noteName];
-  return {root: root !== undefined ? root : 0, minor: !!m[2]};
-}
 function shapeFor(chord){
   if (shapeDB[chord]) return shapeDB[chord];
   const c = String(chord).replace(/^(b|#)/,'').replace(/sus2|sus4|add\d|maj7|maj|m7|min7|7|m|min|sus\d?$/,'').trim();
   return shapeDB[c] || null;
 }
+
 function songChords(song){
   const found = new Set();
   const cp = song.chordpro||'';
   for (let line of cp.split('\n')) {
     const t = line.trim();
     if (!t || /^\{section:/i.test(t)) continue;
-    // Bracketed chords: [G], [C] — skip section-marker brackets like [Verse 2].
     const re = /\[([^\]]+)\]/g;
     let match;
     while((match = re.exec(line))){
       const name = match[1].trim();
       if (CHORD_RE.test(name)) found.add(name.replace(/\//g,' ').trim());
     }
-    // Bare chord line (all tokens are chords or whitespace), e.g. "Em  C  D  G".
     if (!line.includes('[')) {
       const tokens = line.trimStart().split(/(\s+)/);
       if (tokens.length > 0 && tokens.every(tok => /^\s+$/.test(tok) || CHORD_RE.test(tok))) {
@@ -1537,18 +1270,14 @@ function chordSVG(name, shape){
   const rm = name.match(/^([A-G]#?)/);
   const chordRootIdx = rm ? chromatic.indexOf(rm[1]) : -1;
   let svg = `<svg class="fret" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
-  for(let i=0;i<6;i++){
-    svg += `<line class="string" x1="${sx[i]}" y1="${nutY}" x2="${sx[i]}" y2="${nutY+fretH*4}"/>`;
-  }
+  for(let i=0;i<6;i++) svg += `<line class="string" x1="${sx[i]}" y1="${nutY}" x2="${sx[i]}" y2="${nutY+fretH*4}"/>`;
   svg += `<line class="nut" x1="10" y1="${nutY}" x2="174" y2="${nutY}"/>`;
   for(let f=1;f<=4;f++){
     const y = nutY + fretH*f;
     svg += `<line class="fretline" x1="10" y1="${y}" x2="174" y2="${y}"/>`;
     svg += `<text x="178" y="${nutY + fretH*f - 4}" class="frettext">${startF+f}</text>`;
   }
-  for(let i=0;i<6;i++){
-    svg += `<text class="fret-label" x="${sx[i]}" y="${nutY+fretH*4+18}">${escapeHtml(stringNames[i])}</text>`;
-  }
+  for(let i=0;i<6;i++) svg += `<text class="fret-label" x="${sx[i]}" y="${nutY+fretH*4+18}">${escapeHtml(stringNames[i])}</text>`;
   for(let s=0;s<6;s++){
     const f = shape[s];
     const x = sx[s];
@@ -1583,7 +1312,14 @@ function renderFretboard(){
     });
     hint.textContent = shown.length ? `Shapes for: ${shown.join(', ')}` : 'No diagram shapes available for this song.';
   } else {
-    const pk = parseKey(song.key);
+    const pk = {root: 0, minor: false};
+    const m = String(song.key||'').trim().match(/^([A-G](?:#|b)?)(m)?/);
+    if(m){
+      const noteName = m[1];
+      const rootMap = {'C':0,'C#':1,'Db':1,'D':2,'D#':3,'Eb':3,'E':4,'F':5,'F#':6,'Gb':6,'G':7,'G#':8,'Ab':8,'A':9,'A#':10,'Bb':10,'B':11};
+      pk.root = rootMap[noteName] !== undefined ? rootMap[noteName] : 0;
+      pk.minor = !!m[2];
+    }
     const set = pk.minor ? minorSet : majorSet;
     const scale = [...set].map(d=>(pk.root+d)%12).sort((a,b)=>a-b);
     const svgW=360, svgH=200, nutY=30, fretH=26;
@@ -1610,8 +1346,121 @@ function renderFretboard(){
     hint.textContent = 'Filled dots = notes in key. Large dot = root. Open strings shown at nut.';
   }
 }
-renderCurrentSong();
 
+// ===== Audio synthesis =====
+let audioCtx = null;
+function startAudio(){
+  if(!audioCtx){ audioCtx = new (window.AudioContext||window.webkitAudioContext)(); }
+  if(audioCtx.state==='suspended') audioCtx.resume();
+  return audioCtx;
+}
+const openMidi = [40,45,50,55,59,64];
+function midiFreq(m){ return 440 * Math.pow(2, (m-69)/12); }
+function playNote(midi, when){
+  const ctx = startAudio();
+  const t = when === undefined ? ctx.currentTime : when;
+  const f = midiFreq(midi);
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'lowpass';
+  filter.frequency.setValueAtTime(1100, t);
+  filter.Q.setValueAtTime(1, t);
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(0, t);
+  gain.gain.linearRampToValueAtTime(0.16, t + 0.03);
+  gain.gain.linearRampToValueAtTime(0.08, t + 0.2);
+  gain.gain.linearRampToValueAtTime(0.0001, t + 1.6);
+  const osc1 = ctx.createOscillator();
+  osc1.type = 'sawtooth';
+  osc1.frequency.setValueAtTime(f, t);
+  osc1.detune.setValueAtTime(-3, t);
+  const osc2 = ctx.createOscillator();
+  osc2.type = 'sawtooth';
+  osc2.frequency.setValueAtTime(f, t);
+  osc2.detune.setValueAtTime(4, t);
+  const osc3 = ctx.createOscillator();
+  osc3.type = 'sine';
+  osc3.frequency.setValueAtTime(f * 2, t);
+  osc1.connect(filter);
+  osc2.connect(filter);
+  osc3.connect(gain);
+  filter.connect(gain);
+  gain.connect(ctx.destination);
+  const dur = 1.75;
+  osc1.start(t); osc1.stop(t + dur);
+  osc2.start(t); osc2.stop(t + dur);
+  osc3.start(t); osc3.stop(t + dur);
+}
+function chordRootMidi(name){
+  const m = name.match(/^([A-G])(#?)/);
+  if(!m) return null;
+  const idx = chromatic.indexOf(m[1]) + (m[2]?1:0);
+  return 40 + ((idx - 4 + 12) % 12);
+}
+function playChord(name){
+  startAudio();
+  const sh = shapeFor(name);
+  const ctx = startAudio();
+  const base = ctx.currentTime;
+  if(sh){
+    sh.forEach((f, s)=>{
+      if(f===null || f===undefined) return;
+      playNote(openMidi[s] + f, base + s*0.035);
+    });
+  } else {
+    const r = chordRootMidi(name);
+    if(r !== null) playNote(r, base);
+    else showToast('No shape for '+name);
+  }
+}
+function playFretNote(s, f){
+  playNote(openMidi[s] + f);
+}
+
+// ===== Keyboard shortcuts =====
+document.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+  if (e.key === 'ArrowRight') nextSong();
+  if (e.key === 'ArrowLeft') prevSong();
+  const audio = document.getElementById('chart-audio');
+  if (e.key === ' ' && audio.src) { e.preventDefault(); if (audio.paused) audio.play(); else audio.pause(); }
+  if (audio.src && (e.key === 'i' || e.key === 'I')) setLoopPoint('in');
+  if (audio.src && (e.key === 'o' || e.key === 'O')) setLoopPoint('out');
+});
+
+// ===== Tab in editor =====
+document.getElementById('edit-textarea').addEventListener('keydown', (e) => {
+  if (e.key === 'Tab' && !e.shiftKey) {
+    e.preventDefault();
+    const ta = e.target;
+    const start = ta.selectionStart;
+    const end = ta.selectionEnd;
+    ta.value = ta.value.slice(0, start) + '\t' + ta.value.slice(end);
+    ta.selectionStart = start + 1;
+    ta.selectionEnd = start + 1;
+  }
+});
+
+// ===== Print =====
+function printBook() {
+  const book = document.getElementById('print-book');
+  book.innerHTML = songs.map((song, idx) => {
+    const semi = transposeMap[song.id] || 0;
+    const activeKey = transposeChord(song.key || 'G', semi);
+    return `
+      <div class="print-page">
+        <div class="print-header">
+          <h2>${idx + 1}. ${escapeHtml(song.title)} — ${escapeHtml(song.artist)}</h2>
+          <span><strong>Key: ${escapeHtml(activeKey)}</strong> • Standard Tuning</span>
+        </div>
+        <div class="print-meta">${escapeHtml(song.tempo || '')} ${song.notes ? ' | ' + escapeHtml(song.notes) : ''}</div>
+        <div class="print-columns">${renderChordPro(song.chordpro, semi)}</div>
+      </div>
+    `;
+  }).join('');
+  window.print();
+}
+
+renderCurrentSong();
 </script>
 </body>
 </html>
